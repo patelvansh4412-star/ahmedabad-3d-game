@@ -38,12 +38,34 @@
     }
     .field { display: flex; flex-direction: column; gap: 3px; }
     .field label { font-size: 10.5px; color: #cbd5e1; font-weight: 600; }
-    .field input {
+    .field input[type="text"] {
       background: #1e293b; border: 1px solid #334155; color: #fff;
       padding: 7px 9px; border-radius: 8px; font-size: 12.5px;
       user-select: text; outline: none;
     }
-    .field input:focus { border-color: #38bdf8; }
+    .field input[type="text"]:focus { border-color: #38bdf8; }
+
+    /* Custom Photo Upload Box */
+    .photo-upload-box {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: #1e293b; border: 1.5px dashed #38bdf8;
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
+    }
+    .photo-preview-thumb {
+      width: 56px; height: 56px; border-radius: 10px; object-fit: cover;
+      border: 2px solid #38bdf8; background: #0f172a;
+    }
+    .upload-label-btn {
+      display: inline-block; background: #38bdf8; color: #0f172a;
+      padding: 8px 13px; border-radius: 8px; font-size: 12px;
+      font-weight: 800; cursor: pointer;
+    }
+    .upload-label-btn:hover { background: #7dd3fc; }
+    .photo-options-row {
+      display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #e2e8f0; margin-top: 4px;
+    }
+    .photo-options-row label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
     .start-actions {
       margin-top: 14px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;
     }
@@ -142,7 +164,7 @@
       padding: 5px 8px;
     }
 
-    /* Context Action Button (Appears only when standing near NPC/Desk/Shop) */
+    /* Context Action Button */
     #action-prompt {
       position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%);
       background: #10b981; color: #fff; padding: 10px 20px;
@@ -192,9 +214,9 @@
     .opt-btn:hover { background: #334155; border-color: #38bdf8; }
     #study-feedback, #shop-feedback { margin-top: 8px; font-weight: bold; font-size: 12.5px; color: #38bdf8; }
 
-    /* In-Game Smartphone (Contains all controls: Ride, Wallet, Skins, Cam, Names, Act) */
+    /* In-Game Smartphone */
     #phone-ui {
-      position: fixed; right: 12px; left: 12px; bottom: 88px; max-width: 345px; margin-left: auto;
+      position: fixed; right: 12px; left: 12px; bottom: 88px; max-width: 350px; margin-left: auto;
       background: #020617; border: 3px solid #334155; border-radius: 24px;
       padding: 12px; color: #fff; display: none; z-index: 28;
       box-shadow: 0 12px 35px rgba(0,0,0,0.65);
@@ -205,7 +227,7 @@
     }
     .phone-header button { background: none; border: none; color: #f87171; font-weight: bold; cursor: pointer; font-size: 14px; }
 
-    /* Quick Action Grid inside Phone (Replaces old floating screen buttons) */
+    /* Quick Controls Bar inside Phone */
     .phone-quick-bar {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
       margin: 7px 0; padding-bottom: 7px; border-bottom: 1px solid #1e293b;
@@ -220,10 +242,10 @@
     .pq-btn.skin { border-color: #f59e0b; }
     .pq-btn.names { border-color: #94a3b8; }
 
-    .phone-tabs { display: flex; gap: 3px; margin: 6px 0 8px; }
+    .phone-tabs { display: flex; gap: 2px; margin: 6px 0 8px; }
     .tab-btn {
       flex: 1; background: #1e293b; color: #cbd5e1; border: none;
-      padding: 6px 3px; border-radius: 6px; font-size: 10px; cursor: pointer;
+      padding: 6px 2px; border-radius: 6px; font-size: 9.5px; cursor: pointer;
     }
     .tab-btn.active { background: #38bdf8; color: #0f172a; font-weight: bold; }
     .phone-tab-content { display: none; font-size: 12px; }
@@ -271,7 +293,7 @@
     .tx-plus { color: #34d399; font-weight: bold; }
     .tx-minus { color: #f87171; font-weight: bold; }
 
-    /* Minimal Bottom Controls: Only Joystick + Single PHONE Button */
+    /* Minimal Bottom Controls: Joystick + Single PHONE Button */
     #mobile-controls {
       position: fixed; bottom: 16px; left: 16px; right: 16px;
       display: flex; justify-content: space-between; align-items: flex-end;
@@ -301,13 +323,27 @@
 </head>
 <body>
 
-  <!-- Start World & Character Name Customizer -->
+  <!-- Start World & Character Name + Photo Customizer -->
   <div id="start-modal">
     <div class="start-card">
       <h1>🗺️ Ahmedabad (અમદાવાદ) 3D • Full City Map</h1>
-      <p class="sub">Father heads to his SGS Inspection job, Mother cleans at home, Grandmother prays at the home mandir, and Cousin goes to LJ College!</p>
+      <p class="sub">Upload your own photo (any image format: JPG, PNG, WEBP, GIF, SVG, BMP) and customize your names below!</p>
       <div class="mobile-tip-box">
-        📱 <strong>Playing on Mobile?</strong> Tap <strong>"👁️ Hide HUD"</strong> at the top-right corner for a clean full-screen view. Use <strong>📱 PHONE</strong> for Ride, Wallet, Skins, Camera & Names!
+        📱 <strong>Playing on Mobile?</strong> Tap <strong>"👁️ Hide HUD"</strong> at the top-right corner for a clean full-screen view. Use <strong>📱 PHONE</strong> for Photo, Ride, Wallet, Skins, Camera & Names!
+      </div>
+
+      <div class="section-title">🖼️ Add Your Custom Photo (Any Format)</div>
+      <div class="photo-upload-box">
+        <img id="start-photo-preview" class="photo-preview-thumb" alt="Your Photo" />
+        <div style="flex:1; min-width:190px;">
+          <label for="inp-custom-photo" class="upload-label-btn">📷 Choose Image (JPG, PNG, WEBP, GIF...)</label>
+          <input id="inp-custom-photo" type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+          <div class="photo-options-row">
+            <label><input type="checkbox" id="chk-photo-face" checked onchange="refreshCustomPhotoUsage()" /> Put on 3D Player Face</label>
+            <label><input type="checkbox" id="chk-photo-frame" checked onchange="refreshCustomPhotoUsage()" /> Put in Home Wall Frame</label>
+          </div>
+          <div id="photo-status-text" style="font-size:10.5px; color:#94a3b8; margin-top:3px;">No custom photo selected yet.</div>
+        </div>
       </div>
 
       <div class="section-title">Student & Places</div>
@@ -344,7 +380,7 @@
     </div>
   </div>
 
-  <!-- Money Toast Notification -->
+  <!-- Money / Photo Toast Notification -->
   <div id="money-toast">+₹100 Pocket Money!</div>
 
   <!-- Top HUD -->
@@ -380,7 +416,7 @@
     </div>
   </div>
 
-  <!-- Context Action Button (Auto-shows only when standing near someone/desk/shop) -->
+  <!-- Context Action Button -->
   <div id="action-prompt" onclick="triggerAction()">Press [F] or Tap to Interact</div>
 
   <!-- NPC Dialog Box -->
@@ -413,7 +449,7 @@
     </div>
   </div>
 
-  <!-- In-Game Smartphone UI (All Actions Integrated Inside Phone) -->
+  <!-- In-Game Smartphone UI -->
   <div id="phone-ui">
     <div class="phone-screen">
       <div class="phone-header">
@@ -422,7 +458,7 @@
         <button onclick="togglePhone()">✕</button>
       </div>
 
-      <!-- Quick Controls Bar (Moved from main screen into Phone) -->
+      <!-- Quick Controls Bar -->
       <div class="phone-quick-bar">
         <button class="pq-btn act" onclick="triggerActionFromPhone()">⚡ ACT</button>
         <button class="pq-btn cam" onclick="cycleCameraSide()">📷 CAM</button>
@@ -433,6 +469,7 @@
       <div class="phone-tabs">
         <button class="tab-btn active" onclick="switchPhoneTab('rapido', this)">🏍️ Ride</button>
         <button class="tab-btn" onclick="switchPhoneTab('wallet', this)">💳 Wallet</button>
+        <button class="tab-btn" onclick="switchPhoneTab('photo', this)">🖼️ Photo</button>
         <button class="tab-btn" onclick="switchPhoneTab('outfits', this)">👕 Skins</button>
         <button class="tab-btn" onclick="switchPhoneTab('timetable', this)">📅 Plan</button>
         <button class="tab-btn" onclick="switchPhoneTab('chats', this)">💬 Chat</button>
@@ -471,6 +508,28 @@
 
         <button class="pay-bill-btn" onclick="payCreditCardBill()">🧾 Pay Credit Card Bill from Cash</button>
         <div id="wallet-history"></div>
+      </div>
+
+      <!-- Custom Photo App inside Phone -->
+      <div id="tab-photo" class="phone-tab-content">
+        <h4>My Custom Photo (Any Format)</h4>
+        <p class="small-text">Upload JPG, PNG, WEBP, GIF, BMP, or SVG to apply on your 3D face & Home Wall Frame!</p>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <img id="phone-photo-preview" class="photo-preview-thumb" alt="Profile" />
+          <div style="flex:1;">
+            <label for="inp-phone-photo" class="upload-label-btn" style="display:block; text-align:center;">📷 Upload / Change Photo</label>
+            <input id="inp-phone-photo" type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+          </div>
+        </div>
+        <button class="outfit-btn" onclick="togglePhotoOnFace()">
+          <span>🧑 Show Photo on 3D Face</span>
+          <span id="face-photo-badge" style="font-size:11px; color:#6ee7b7;">ON</span>
+        </button>
+        <button class="outfit-btn" onclick="togglePhotoOnFrame()">
+          <span>🖼️ Show Photo in Home Frame</span>
+          <span id="frame-photo-badge" style="font-size:11px; color:#6ee7b7;">ON</span>
+        </button>
+        <button class="pay-bill-btn" style="border-color:#ef4444;" onclick="resetCustomPhoto()">🔄 Reset to Default 3D Face</button>
       </div>
 
       <!-- Outfits / Wardrobe App -->
@@ -703,7 +762,7 @@
       scene.add(riverSeg);
     }
 
-    // Sardar Patel Ring Road (Red-and-White Dashed Perimeter)
+    // Sardar Patel Ring Road
     const ringPoints = [
       [-140, -250], [20, -270], [165, -230], [240, -110],
       [255, 25], [225, 190], [150, 245], [25, 255],
@@ -856,6 +915,19 @@
     mandirGroup.position.set(-5.5, 0.25, -5.2);
     homeBuilding.add(mandirGroup);
     addSolidBox(126 - 5.5, 12 - 5.2, 2.2, 1.4);
+
+    // 3D Wall Photo Frame inside Home Living Room (Displays User's Uploaded Photo!)
+    const homeFrameGroup = new THREE.Group();
+    const frameBorder = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 2.8, 0.16),
+      new THREE.MeshLambertMaterial({ color: 0xd97706 })
+    );
+    const framePhotoMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+    const framePhotoMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.4), framePhotoMat);
+    framePhotoMesh.position.z = 0.09;
+    homeFrameGroup.add(frameBorder, framePhotoMesh);
+    homeFrameGroup.position.set(2.5, 4.2, -7.55);
+    homeBuilding.add(homeFrameGroup);
 
     // SGS Inspection Office
     createWalkInBuilding(172, 34, 24, 9.5, 18, 0xf97316, "SGS INSPECTION OFFICE", false, false, "QUALITY & INSPECTION");
@@ -1021,7 +1093,7 @@
     scene.add(navArrowGroup);
 
     // =========================================================
-    // 3. DETAILED CHARACTER FACE & HAIR BUILDER
+    // 3. DETAILED CHARACTER FACE & HAIR BUILDER + CUSTOM PHOTO
     // =========================================================
     function createFaceTexture(opts = {}) {
       const canvas = document.createElement('canvas');
@@ -1160,8 +1232,8 @@
       }
 
       const skinMat = new THREE.MeshLambertMaterial({ color: skinColor });
-      const faceTex = createFaceTexture(options);
-      const faceMat = new THREE.MeshLambertMaterial({ map: faceTex });
+      const defaultFaceTex = createFaceTexture(options);
+      const faceMat = new THREE.MeshLambertMaterial({ map: defaultFaceTex });
       const headMaterials = [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat];
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.78, 0.78), headMaterials);
       head.position.y = 3.15;
@@ -1240,7 +1312,7 @@
       person.add(leftLeg, rightLeg, torso, leftArm, rightArm, head);
       person.scale.setScalar(scale);
       person.traverse(obj => { if (obj.isMesh) obj.castShadow = true; });
-      person.userData = { legMat, torsoMat, backpack, idCard, watch, broom };
+      person.userData = { legMat, torsoMat, backpack, idCard, watch, broom, faceMat, defaultFaceTex };
       return person;
     }
 
@@ -1248,6 +1320,117 @@
     const player = createPerson(0xf8fafc, 0x1e293b, 1.0, { isPlayer: true });
     player.position.set(136, 0, 22);
     scene.add(player);
+
+    // Custom Image Handler (Supports ANY image format: JPG, PNG, WEBP, GIF, SVG, BMP, AVIF)
+    let customPhotoTexture = null;
+    let usePhotoOnFace = true;
+    let usePhotoOnFrame = true;
+
+    function createDefaultFrameTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 200;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 256, 200);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FAMILY PHOTO', 128, 92);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '14px sans-serif';
+      ctx.fillText('Upload your photo in Phone', 128, 122);
+      return new THREE.CanvasTexture(c);
+    }
+    const defaultFrameTex = createDefaultFrameTexture();
+    framePhotoMat.map = defaultFrameTex;
+
+    function applyCustomPhotoTextures() {
+      // 1. Update 3D Player Face
+      if (customPhotoTexture && usePhotoOnFace) {
+        player.userData.faceMat.map = customPhotoTexture;
+      } else {
+        player.userData.faceMat.map = player.userData.defaultFaceTex;
+      }
+      player.userData.faceMat.needsUpdate = true;
+
+      // 2. Update Home Wall Frame
+      if (customPhotoTexture && usePhotoOnFrame) {
+        framePhotoMat.map = customPhotoTexture;
+        framePhotoMat.color.setHex(0xffffff);
+      } else {
+        framePhotoMat.map = defaultFrameTex;
+      }
+      framePhotoMat.needsUpdate = true;
+
+      document.getElementById('face-photo-badge').innerText = usePhotoOnFace ? 'ON' : 'OFF';
+      document.getElementById('face-photo-badge').style.color = usePhotoOnFace ? '#6ee7b7' : '#f87171';
+      document.getElementById('frame-photo-badge').innerText = usePhotoOnFrame ? 'ON' : 'OFF';
+      document.getElementById('frame-photo-badge').style.color = usePhotoOnFrame ? '#6ee7b7' : '#f87171';
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        document.getElementById('start-photo-preview').src = dataUrl;
+        document.getElementById('phone-photo-preview').src = dataUrl;
+        document.getElementById('photo-status-text').innerText = `✅ Loaded: ${file.name}`;
+        document.getElementById('photo-status-text').style.color = '#34d399';
+
+        const img = new Image();
+        img.onload = function() {
+          // Draw onto a 256x256 canvas so ANY format (including SVG/GIF/WEBP) converts cleanly to a Three.js texture
+          const texCanvas = document.createElement('canvas');
+          texCanvas.width = 256;
+          texCanvas.height = 256;
+          const tctx = texCanvas.getContext('2d');
+          tctx.drawImage(img, 0, 0, 256, 256);
+
+          if (customPhotoTexture) customPhotoTexture.dispose();
+          customPhotoTexture = new THREE.CanvasTexture(texCanvas);
+          usePhotoOnFace = document.getElementById('chk-photo-face').checked;
+          usePhotoOnFrame = document.getElementById('chk-photo-frame').checked;
+          applyCustomPhotoTextures();
+          showMoneyToast(`🖼️ Custom Photo Applied!`, false);
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function refreshCustomPhotoUsage() {
+      usePhotoOnFace = document.getElementById('chk-photo-face').checked;
+      usePhotoOnFrame = document.getElementById('chk-photo-frame').checked;
+      applyCustomPhotoTextures();
+    }
+
+    function togglePhotoOnFace() {
+      usePhotoOnFace = !usePhotoOnFace;
+      document.getElementById('chk-photo-face').checked = usePhotoOnFace;
+      applyCustomPhotoTextures();
+    }
+
+    function togglePhotoOnFrame() {
+      usePhotoOnFrame = !usePhotoOnFrame;
+      document.getElementById('chk-photo-frame').checked = usePhotoOnFrame;
+      applyCustomPhotoTextures();
+    }
+
+    function resetCustomPhoto() {
+      if (customPhotoTexture) {
+        customPhotoTexture.dispose();
+        customPhotoTexture = null;
+      }
+      document.getElementById('start-photo-preview').removeAttribute('src');
+      document.getElementById('phone-photo-preview').removeAttribute('src');
+      document.getElementById('photo-status-text').innerText = "Reset to default 3D face.";
+      document.getElementById('photo-status-text').style.color = "#94a3b8";
+      applyCustomPhotoTextures();
+      showMoneyToast("🔄 Reset to Default 3D Face", false);
+    }
 
     // Rapido Bike + Captain
     const rapidoRig = new THREE.Group();
