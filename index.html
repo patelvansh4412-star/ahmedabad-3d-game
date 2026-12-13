@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ahmedabad 3D • Full City Map Simulator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body { overflow: hidden; background: #87CEEB; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+
+    /* Start Customizer Screen */
+    #start-modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 50; padding: 12px; backdrop-filter: blur(8px);
+    }
+    .start-card {
+      background: #0f172a; color: #f8fafc; border: 2px solid #38bdf8;
+      border-radius: 18px; padding: 18px; width: 100%; max-width: 680px;
+      max-height: 88vh; overflow-y: auto; box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+    }
+    .start-card h1 { font-size: 18px; color: #38bdf8; margin-bottom: 4px; }
+    .start-card p.sub { font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+    .mobile-tip-box {
+      background: rgba(56, 189, 248, 0.16); border: 1px solid #38bdf8;
+      color: #bae6fd; padding: 8px 11px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 11px; font-weight: 800; color: #f59e0b;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin: 10px 0 6px; border-bottom: 1px solid #1e293b; padding-bottom: 4px;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 10.5px; color: #cbd5e1; font-weight: 600; }
+    .field input {
+      background: #1e293b; border: 1px solid #334155; color: #fff;
+      padding: 7px 9px; border-radius: 8px; font-size: 12.5px;
+      user-select: text; outline: none;
+    }
+    .field input:focus { border-color: #38bdf8; }
+    .start-actions {
+      margin-top: 14px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;
+    }
+    .btn-start {
+      background: #10b981; color: #052e16; border: none; padding: 10px 20px;
+      border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; width: 100%;
+    }
+    .btn-start:hover { background: #34d399; }
+
+    /* Top HUD */
+    #hud {
+      position: fixed; top: 8px; left: 8px; right: 8px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; z-index: 10; gap: 6px;
+    }
+    .panel {
+      background: rgba(15, 23, 42, 0.86); color: #f8fafc;
+      padding: 8px 10px; border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+    }
+    .left-panel { flex: 1; min-width: 0; max-width: 340px; }
+    .right-panel { text-align: right; flex-shrink: 0; max-width: 185px; }
+    .panel h2 { font-size: 12px; color: #38bdf8; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .panel p { font-size: 11px; line-height: 1.3; color: #e2e8f0; }
+
+    /* Live Ahmedabad Map Radar */
+    #minimap-wrap {
+      margin-top: 6px; display: flex; align-items: center; gap: 7px;
+    }
+    #minimap {
+      width: 68px; height: 68px; flex-shrink: 0; border-radius: 8px;
+      border: 1.5px solid #ef4444; background: #1e293b;
+    }
+    .map-legend { font-size: 9.5px; color: #cbd5e1; line-height: 1.3; }
+
+    .money-row {
+      display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; margin-bottom: 4px;
+    }
+    #money-badge, #card-badge {
+      display: inline-block; font-weight: 800; font-size: 10px; padding: 2px 7px; border-radius: 999px;
+    }
+    #money-badge { background: #10b981; color: #052e16; }
+    #card-badge { background: #6366f1; color: #ffffff; }
+
+    #hud-toggle-btn {
+      pointer-events: auto; background: #0f172a; color: #38bdf8;
+      border: 1.5px solid #38bdf8; border-radius: 8px; padding: 4px 9px;
+      font-size: 10.5px; font-weight: bold; cursor: pointer; margin-bottom: 4px;
+    }
+
+    #mobile-hud-hint {
+      margin-top: 4px; padding: 3px 6px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8;
+      color: #bae6fd; font-size: 9.5px; font-weight: 700;
+    }
+
+    #money-toast {
+      position: fixed; top: 96px; right: 12px;
+      background: rgba(15, 23, 42, 0.95); color: #34d399;
+      border: 1px solid #10b981; padding: 6px 10px; border-radius: 8px;
+      font-weight: 700; font-size: 11px; display: none; z-index: 35;
+    }
+    #mission-target-bar {
+      margin-top: 4px; padding: 4px 7px; border-radius: 6px;
+      background: rgba(16, 185, 129, 0.22); border: 1px solid #10b981;
+      color: #6ee7b7; font-weight: 700; font-size: 10px;
+    }
+    #traffic-alert {
+      margin-top: 4px; padding: 3px 7px; border-radius: 6px;
+      background: rgba(239, 68, 68, 0.25); border: 1px solid #ef4444;
+      color: #fca5a5; font-weight: 700; font-size: 10px; display: none;
+    }
+    .controls-hint { font-size: 9.5px !important; color: #94a3b8 !important; margin-top: 3px; }
+    .badge {
+      display: inline-block; background: #f59e0b; color: #0f172a;
+      font-weight: 800; font-size: 9.5px; padding: 2px 7px;
+      border-radius: 999px; margin-bottom: 4px;
+    }
+
+    @media (max-width: 680px) {
+      #mission-text, .controls-hint, #cam-status, #outfit-status { display: none; }
+    }
+
+    /* Collapse HUD cleanly on ALL devices when Hide HUD is tapped */
+    #hud.hud-collapsed .left-panel,
+    #hud.hud-collapsed .right-panel p,
+    #hud.hud-collapsed .right-panel h2,
+    #hud.hud-collapsed .money-row,
+    #hud.hud-collapsed #mobile-hud-hint {
+      display: none !important;
+    }
+    #hud.hud-collapsed .right-panel {
+      margin-left: auto;
+      padding: 5px 8px;
+    }
+
+    /* Context Action Button (Appears only when standing near NPC/Desk/Shop) */
+    #action-prompt {
+      position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #fff; padding: 10px 20px;
+      border-radius: 999px; font-weight: 700; font-size: 13px;
+      display: none; z-index: 15; cursor: pointer; white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+
+    /* NPC Dialog */
+    #dialog-box {
+      position: fixed; bottom: 95px; left: 50%; transform: translateX(-50%);
+      width: 92%; max-width: 480px; background: rgba(15, 23, 42, 0.96);
+      color: #fff; padding: 14px 16px; border-radius: 14px;
+      border: 2px solid #38bdf8; display: none; z-index: 25;
+    }
+    #dialog-speaker { font-weight: bold; color: #38bdf8; margin-bottom: 4px; font-size: 13px; }
+    #dialog-text { font-size: 13px; line-height: 1.4; margin-bottom: 10px; }
+    .btn-primary {
+      background: #38bdf8; color: #0f172a; border: none; padding: 6px 14px;
+      border-radius: 6px; font-weight: bold; cursor: pointer; float: right;
+    }
+    .btn-secondary {
+      background: #334155; color: #fff; border: none; padding: 8px 14px;
+      border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px;
+    }
+
+    /* Modals (Study Desk & Cloth Shop) */
+    #study-modal, #shop-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      display: none; justify-content: center; align-items: center; z-index: 30; padding: 14px;
+    }
+    .study-card {
+      background: #0f172a; color: #fff; border: 2px solid #f59e0b;
+      border-radius: 16px; padding: 18px; width: 100%; max-width: 440px;
+    }
+    .shop-card {
+      background: #0f172a; color: #fff; border: 2px solid #ec4899;
+      border-radius: 16px; padding: 18px; width: 100%; max-width: 440px;
+    }
+    .study-card h3, .shop-card h3 { font-size: 15px; margin: 8px 0 10px; line-height: 1.4; }
+    #study-options, #shop-items-list { display: flex; flex-direction: column; gap: 7px; }
+    .opt-btn {
+      background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+      padding: 9px 12px; border-radius: 8px; text-align: left;
+      cursor: pointer; font-size: 13px; transition: 0.15s;
+    }
+    .opt-btn:hover { background: #334155; border-color: #38bdf8; }
+    #study-feedback, #shop-feedback { margin-top: 8px; font-weight: bold; font-size: 12.5px; color: #38bdf8; }
+
+    /* In-Game Smartphone (Contains all controls: Ride, Wallet, Skins, Cam, Names, Act) */
+    #phone-ui {
+      position: fixed; right: 12px; left: 12px; bottom: 88px; max-width: 345px; margin-left: auto;
+      background: #020617; border: 3px solid #334155; border-radius: 24px;
+      padding: 12px; color: #fff; display: none; z-index: 28;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.65);
+    }
+    .phone-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: #94a3b8; padding-bottom: 6px; border-bottom: 1px solid #1e293b;
+    }
+    .phone-header button { background: none; border: none; color: #f87171; font-weight: bold; cursor: pointer; font-size: 14px; }
+
+    /* Quick Action Grid inside Phone (Replaces old floating screen buttons) */
+    .phone-quick-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      margin: 7px 0; padding-bottom: 7px; border-bottom: 1px solid #1e293b;
+    }
+    .pq-btn {
+      background: #1e293b; color: #f8fafc; border: 1px solid #38bdf8;
+      border-radius: 8px; padding: 6px 3px; font-size: 10px; font-weight: bold;
+      cursor: pointer; text-align: center;
+    }
+    .pq-btn.act { border-color: #10b981; background: rgba(6, 78, 59, 0.85); }
+    .pq-btn.cam { border-color: #a855f7; }
+    .pq-btn.skin { border-color: #f59e0b; }
+    .pq-btn.names { border-color: #94a3b8; }
+
+    .phone-tabs { display: flex; gap: 3px; margin: 6px 0 8px; }
+    .tab-btn {
+      flex: 1; background: #1e293b; color: #cbd5e1; border: none;
+      padding: 6px 3px; border-radius: 6px; font-size: 10px; cursor: pointer;
+    }
+    .tab-btn.active { background: #38bdf8; color: #0f172a; font-weight: bold; }
+    .phone-tab-content { display: none; font-size: 12px; }
+    .phone-tab-content.active { display: block; }
+    .small-text { color: #94a3b8; font-size: 10.5px; margin: 4px 0 7px; }
+    .rapido-btn {
+      width: 100%; background: #facc15; color: #0f172a; border: none;
+      padding: 8px; border-radius: 8px; font-weight: bold; margin-bottom: 5px; cursor: pointer; font-size: 11.5px;
+    }
+    .rapido-btn.alt { background: #1e293b; color: #facc15; border: 1px solid #facc15; text-align: left; }
+    .outfit-btn {
+      width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #38bdf8;
+      padding: 8px; border-radius: 8px; font-weight: bold; margin-bottom: 6px; cursor: pointer; text-align: left;
+      display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;
+    }
+    .outfit-btn:hover { background: #0284c7; }
+    .schedule-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .schedule-list li { background: #1e293b; padding: 7px; border-radius: 8px; font-size: 11.5px; }
+    .chat-item { background: #1e293b; padding: 7px; border-radius: 8px; margin-bottom: 5px; font-size: 11.5px; }
+
+    /* Credit Card & Wallet UI */
+    .credit-card-visual {
+      background: linear-gradient(135deg, #312e81, #1e1b4b, #4f46e5);
+      border: 1px solid #818cf8; border-radius: 12px; padding: 10px 12px; margin-bottom: 7px;
+    }
+    .cc-top { display: flex; justify-content: space-between; font-size: 9.5px; color: #c7d2fe; font-weight: 700; }
+    .cc-num { font-family: monospace; font-size: 12.5px; letter-spacing: 1.5px; margin: 5px 0; color: #fff; }
+    .cc-bottom { display: flex; justify-content: space-between; font-size: 11px; color: #e0e7ff; }
+    .pay-mode-row { display: flex; gap: 5px; margin-bottom: 7px; }
+    .mode-pill {
+      flex: 1; padding: 6px; border-radius: 7px; border: 1px solid #334155;
+      background: #1e293b; color: #cbd5e1; font-size: 10.5px; font-weight: bold; cursor: pointer;
+    }
+    .mode-pill.active-cash { background: #10b981; color: #052e16; border-color: #10b981; }
+    .mode-pill.active-card { background: #6366f1; color: #ffffff; border-color: #818cf8; }
+    .pay-bill-btn {
+      width: 100%; background: #334155; color: #fff; border: 1px solid #6366f1;
+      padding: 6px; border-radius: 7px; font-size: 10.5px; font-weight: bold; cursor: pointer; margin-bottom: 6px;
+    }
+    #wallet-history { max-height: 90px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .tx-row {
+      display: flex; justify-content: space-between; background: #1e293b;
+      padding: 5px 8px; border-radius: 6px; font-size: 10px;
+    }
+    .tx-plus { color: #34d399; font-weight: bold; }
+    .tx-minus { color: #f87171; font-weight: bold; }
+
+    /* Minimal Bottom Controls: Only Joystick + Single PHONE Button */
+    #mobile-controls {
+      position: fixed; bottom: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      pointer-events: none; z-index: 12;
+    }
+    #joystick-zone {
+      width: 96px; height: 96px; min-width: 96px; min-height: 96px; flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255,255,255,0.55); border-radius: 50%;
+      position: relative; pointer-events: auto; touch-action: none;
+    }
+    #joystick-knob {
+      width: 38px; height: 38px; background: rgba(56, 189, 248, 0.95);
+      border-radius: 50%; position: absolute; top: 27px; left: 27px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .phone-launch-btn {
+      pointer-events: auto;
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 2.5px solid #38bdf8;
+      background: rgba(15, 23, 42, 0.92); color: #fff;
+      font-weight: 800; font-size: 10.5px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45); touch-action: manipulation;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Start World & Character Name Customizer -->
+  <div id="start-modal">
+    <div class="start-card">
+      <h1>🗺️ Ahmedabad (અમદાવાદ) 3D • Full City Map</h1>
+      <p class="sub">Father heads to his SGS Inspection job, Mother cleans at home, Grandmother prays at the home mandir, and Cousin goes to LJ College!</p>
+      <div class="mobile-tip-box">
+        📱 <strong>Playing on Mobile?</strong> Tap <strong>"👁️ Hide HUD"</strong> at the top-right corner for a clean full-screen view. Use <strong>📱 PHONE</strong> for Ride, Wallet, Skins, Camera & Names!
+      </div>
+
+      <div class="section-title">Student & Places</div>
+      <div class="form-grid">
+        <div class="field"><label>Your Name (Player)</label><input id="inp-player" type="text" placeholder="Student" /></div>
+        <div class="field"><label>Home Name (East / Vastral Zone)</label><input id="inp-home" type="text" placeholder="My Home" /></div>
+        <div class="field"><label>School Name (Vastral Rd)</label><input id="inp-school" type="text" placeholder="High School" /></div>
+        <div class="field"><label>Tuition Name (Maninagar)</label><input id="inp-tuition" type="text" placeholder="Coaching Academy" /></div>
+        <div class="field"><label>Cloth Shop Name</label><input id="inp-clothshop" type="text" placeholder="Ahmedabad Cloth Shop" /></div>
+        <div class="field"><label>Snack Stall Name</label><input id="inp-stall" type="text" placeholder="Chai & Maskabun Stall" /></div>
+      </div>
+
+      <div class="section-title">Family Characters</div>
+      <div class="form-grid">
+        <div class="field"><label>Father Name (SGS Inspection)</label><input id="inp-father" type="text" placeholder="Father" /></div>
+        <div class="field"><label>Mother Name (Home Cleaning)</label><input id="inp-mother" type="text" placeholder="Mother" /></div>
+        <div class="field"><label>Grandmother Name (Praying)</label><input id="inp-grandmother" type="text" placeholder="Grandmother" /></div>
+        <div class="field"><label>Elder Brother Name</label><input id="inp-brother" type="text" placeholder="Elder Brother" /></div>
+        <div class="field"><label>Cousin Name (LJ College)</label><input id="inp-cousin" type="text" placeholder="Cousin" /></div>
+        <div class="field"><label>Little Niece Name</label><input id="inp-niece" type="text" placeholder="Little Niece" /></div>
+      </div>
+
+      <div class="section-title">Teachers & Friends</div>
+      <div class="form-grid">
+        <div class="field"><label>School Principal / Sir</label><input id="inp-principal" type="text" placeholder="School Principal" /></div>
+        <div class="field"><label>Tuition Teacher Name</label><input id="inp-tuitionsir" type="text" placeholder="Tuition Sir" /></div>
+        <div class="field"><label>Friend 1 Name</label><input id="inp-friend1" type="text" placeholder="Friend 1" /></div>
+        <div class="field"><label>Friend 2 Name</label><input id="inp-friend2" type="text" placeholder="Friend 2" /></div>
+      </div>
+
+      <div class="start-actions">
+        <button class="btn-start" onclick="applyCustomNamesAndStart()">▶ Enter Ahmedabad 3D Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Money Toast Notification -->
+  <div id="money-toast">+₹100 Pocket Money!</div>
+
+  <!-- Top HUD -->
+  <div id="hud">
+    <div class="panel left-panel">
+      <div class="badge" id="clock">07:00 AM • AHMEDABAD</div>
+      <h2 id="location-title">🏠 East Ahmedabad • Vastral</h2>
+      <p id="mission-text">Mission 1: Talk to your Family at home (Grandmother is praying, Mother is cleaning, Father is heading to SGS Inspection).</p>
+      <div id="mission-target-bar">🎯 Target: My Home (12m)</div>
+      <div id="traffic-alert">🛑 Traffic Stopped — Safe Crossing</div>
+      <div id="minimap-wrap">
+        <canvas id="minimap" width="112" height="112"></canvas>
+        <div class="map-legend">
+          <span style="color:#38bdf8;">●</span> You &nbsp;<span style="color:#facc15;">★</span> Home<br>
+          <span style="color:#34d399;">●</span> Ashram &nbsp;<span style="color:#f472b6;">●</span> Maninagar<br>
+          <span style="color:#a855f7;">●</span> LJ Col &nbsp;<span style="color:#ef4444;">┅</span> Ring Rd
+        </div>
+      </div>
+    </div>
+    <div class="panel right-panel">
+      <button id="hud-toggle-btn" onclick="toggleHUD()">👁️ Hide HUD</button>
+      <div id="mobile-hud-hint">📱 On mobile? Tap Hide HUD</div>
+      <div class="money-row">
+        <span id="money-badge">💵 ₹500</span>
+        <span id="card-badge">💳 ₹2000</span>
+      </div>
+      <h2 id="hud-player-name">Student • Std 10</h2>
+      <p id="mode-status">Walking 🚶</p>
+      <p id="outfit-status">Outfit: School Uniform 👔</p>
+      <p id="cam-status">Camera: Free Look 📷</p>
+      <p id="study-score">XP: 0/100 • ⚡ 100%</p>
+      <p class="controls-hint">WASD: Move • Drag: Look • P: Phone</p>
+    </div>
+  </div>
+
+  <!-- Context Action Button (Auto-shows only when standing near someone/desk/shop) -->
+  <div id="action-prompt" onclick="triggerAction()">Press [F] or Tap to Interact</div>
+
+  <!-- NPC Dialog Box -->
+  <div id="dialog-box">
+    <div id="dialog-speaker">Speaker</div>
+    <div id="dialog-text">Message</div>
+    <button class="btn-primary" onclick="closeDialog()">OK</button>
+  </div>
+
+  <!-- 10th Std Study / Exam Quiz Modal -->
+  <div id="study-modal">
+    <div class="study-card">
+      <div class="badge" id="study-subject">GSEB STD 10 • MATHEMATICS (STANDARD)</div>
+      <h3 id="study-question">Question text here</h3>
+      <div id="study-options"></div>
+      <p id="study-feedback"></p>
+      <button class="btn-secondary" onclick="closeStudyModal()">Close Desk</button>
+    </div>
+  </div>
+
+  <!-- Cloth Shop Modal -->
+  <div id="shop-modal">
+    <div class="shop-card">
+      <div class="badge" style="background:#ec4899; color:#fff;" id="shop-modal-title">👕 AHMEDABAD CLOTH SHOP</div>
+      <h3>Buy Once & Wear Anytime!</h3>
+      <p class="small-text" style="margin-bottom:10px;">Each outfit is a one-time purchase. Switch owned outfits anytime for ₹0.</p>
+      <div id="shop-items-list"></div>
+      <p id="shop-feedback"></p>
+      <button class="btn-secondary" onclick="closeShopModal()">Leave Shop</button>
+    </div>
+  </div>
+
+  <!-- In-Game Smartphone UI (All Actions Integrated Inside Phone) -->
+  <div id="phone-ui">
+    <div class="phone-screen">
+      <div class="phone-header">
+        <span>9:41 • 5G GJ-01</span>
+        <span id="phone-owner-title">Student Phone</span>
+        <button onclick="togglePhone()">✕</button>
+      </div>
+
+      <!-- Quick Controls Bar (Moved from main screen into Phone) -->
+      <div class="phone-quick-bar">
+        <button class="pq-btn act" onclick="triggerActionFromPhone()">⚡ ACT</button>
+        <button class="pq-btn cam" onclick="cycleCameraSide()">📷 CAM</button>
+        <button class="pq-btn skin" onclick="cycleOutfit()">👕 SKIN</button>
+        <button class="pq-btn names" onclick="openStartModalFromPhone()">⚙️ NAMES</button>
+      </div>
+
+      <div class="phone-tabs">
+        <button class="tab-btn active" onclick="switchPhoneTab('rapido', this)">🏍️ Ride</button>
+        <button class="tab-btn" onclick="switchPhoneTab('wallet', this)">💳 Wallet</button>
+        <button class="tab-btn" onclick="switchPhoneTab('outfits', this)">👕 Skins</button>
+        <button class="tab-btn" onclick="switchPhoneTab('timetable', this)">📅 Plan</button>
+        <button class="tab-btn" onclick="switchPhoneTab('chats', this)">💬 Chat</button>
+      </div>
+
+      <!-- Rapido App -->
+      <div id="tab-rapido" class="phone-tab-content active">
+        <h4>Rapido Ahmedabad • Fast Travel</h4>
+        <p class="small-text">Hire Bike Captain (₹40) or Quick Ride to any area (₹60).</p>
+        <button class="rapido-btn" onclick="useRapido('toggle')">🏍️ Call / Park Rapido Captain (₹40)</button>
+        <button id="ride-btn-home" class="rapido-btn alt" onclick="useRapido('home')">🏠 East: My Home / Vastral (₹60)</button>
+        <button id="ride-btn-school" class="rapido-btn alt" onclick="useRapido('school')">🏫 East: High School / Vastral Rd (₹60)</button>
+        <button id="ride-btn-tuition" class="rapido-btn alt" onclick="useRapido('tuition')">📚 South: Maninagar Tuition (₹60)</button>
+        <button class="rapido-btn alt" onclick="useRapido('ljcollege')">🎓 SW: LJ College (Sarkhej) (₹60)</button>
+        <button class="rapido-btn alt" onclick="useRapido('ashram')">🏛️ North: Sabarmati Ashram (₹60)</button>
+      </div>
+
+      <!-- Wallet & Credit Card App -->
+      <div id="tab-wallet" class="phone-tab-content">
+        <div class="credit-card-visual">
+          <div class="cc-top">
+            <span>AHMEDABAD STUDENT PLATINUM</span>
+            <span>VISA</span>
+          </div>
+          <div class="cc-num">4532 •••• •••• 0612</div>
+          <div class="cc-bottom">
+            <span>Avail: <strong id="cc-avail-text">₹2000</strong></span>
+            <span>Used: <strong id="cc-used-text">₹0</strong></span>
+          </div>
+        </div>
+
+        <div class="pay-mode-row">
+          <button id="mode-cash-btn" class="mode-pill active-cash" onclick="setPaymentMode('cash')">💵 Cash (₹500)</button>
+          <button id="mode-card-btn" class="mode-pill" onclick="setPaymentMode('card')">💳 Credit Card</button>
+        </div>
+
+        <button class="pay-bill-btn" onclick="payCreditCardBill()">🧾 Pay Credit Card Bill from Cash</button>
+        <div id="wallet-history"></div>
+      </div>
+
+      <!-- Outfits / Wardrobe App -->
+      <div id="tab-outfits" class="phone-tab-content">
+        <h4>Wardrobe & One-Time Outfits</h4>
+        <p class="small-text">Buy once here or at the Cloth Shop, then wear anytime free.</p>
+        <div id="phone-outfits-list"></div>
+      </div>
+
+      <!-- Timetable App -->
+      <div id="tab-timetable" class="phone-tab-content">
+        <h4>10th Std & Family Daily Routine</h4>
+        <ul class="schedule-list" id="phone-schedule-list">
+          <li><strong>07:20 AM – 12:20 PM:</strong> High School (Vastral Rd)</li>
+          <li><strong>01:30 PM – 05:30 PM:</strong> Coaching Academy (Maninagar)</li>
+          <li><strong>Family:</strong> Father at SGS Inspection • Cousin at LJ College</li>
+        </ul>
+      </div>
+
+      <!-- Messages App -->
+      <div id="tab-chats" class="phone-tab-content">
+        <div id="phone-chats-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Bottom Controls: Joystick + Single PHONE Button -->
+  <div id="mobile-controls">
+    <div id="joystick-zone"><div id="joystick-knob"></div></div>
+    <button class="phone-launch-btn" onclick="togglePhone()">📱<br>PHONE</button>
+  </div>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    // =========================================================
+    // 0. CONFIGURABLE WORLD & CHARACTER NAMES + CASH / CREDIT CARD
+    // =========================================================
+    const worldConfig = {
+      player: "Student",
+      home: "My Home",
+      school: "High School",
+      tuition: "Coaching Academy",
+      clothShop: "Ahmedabad Cloth Shop",
+      stall: "Chai & Maskabun Stall",
+      father: "Father",
+      mother: "Mother",
+      grandmother: "Grandmother",
+      brother: "Elder Brother",
+      cousin: "Cousin",
+      niece: "Little Niece",
+      principal: "School Principal",
+      tuitionSir: "Tuition Sir",
+      friend1: "Friend 1",
+      friend2: "Friend 2"
+    };
+
+    let walletBalance = 500;
+    const creditLimit = 2000;
+    let creditUsed = 0;
+    let paymentMode = 'cash';
+
+    const transactions = [
+      { title: "Initial Pocket Money (Cash)", amount: 500, via: "cash" }
+    ];
+    const giftedNPCs = new Set();
+
+    function toggleHUD() {
+      const hud = document.getElementById('hud');
+      const btn = document.getElementById('hud-toggle-btn');
+      hud.classList.toggle('hud-collapsed');
+      btn.innerText = hud.classList.contains('hud-collapsed') ? '👁️ Show HUD' : '👁️ Hide HUD';
+    }
+
+    function showMoneyToast(text, isNegative = false) {
+      const toast = document.getElementById('money-toast');
+      toast.innerText = text;
+      toast.style.color = isNegative ? '#f87171' : '#34d399';
+      toast.style.borderColor = isNegative ? '#ef4444' : '#10b981';
+      toast.style.display = 'block';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+    }
+
+    function setPaymentMode(mode) {
+      paymentMode = mode;
+      renderWalletUI();
+      showMoneyToast(mode === 'card' ? "💳 Switched to Credit Card" : "💵 Switched to Cash Wallet", false);
+    }
+
+    function renderWalletUI() {
+      const creditAvail = creditLimit - creditUsed;
+      document.getElementById('money-badge').innerText = `💵 ₹${walletBalance}`;
+      document.getElementById('card-badge').innerText = `💳 ₹${creditAvail}`;
+      document.getElementById('cc-avail-text').innerText = `₹${creditAvail}`;
+      document.getElementById('cc-used-text').innerText = `₹${creditUsed}`;
+
+      const cashBtn = document.getElementById('mode-cash-btn');
+      const cardBtn = document.getElementById('mode-card-btn');
+      cashBtn.innerText = `💵 Cash (₹${walletBalance})`;
+      cardBtn.innerText = `💳 Card (₹${creditAvail})`;
+      cashBtn.className = 'mode-pill' + (paymentMode === 'cash' ? ' active-cash' : '');
+      cardBtn.className = 'mode-pill' + (paymentMode === 'card' ? ' active-card' : '');
+
+      const list = document.getElementById('wallet-history');
+      list.innerHTML = transactions.slice().reverse().map(tx => `
+        <div class="tx-row">
+          <span>${tx.title} ${tx.via === 'card' ? '💳' : '💵'}</span>
+          <span class="${tx.amount >= 0 ? 'tx-plus' : 'tx-minus'}">
+            ${tx.amount >= 0 ? '+₹' + tx.amount : '-₹' + Math.abs(tx.amount)}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function addMoney(amount, reason) {
+      walletBalance += amount;
+      transactions.push({ title: reason, amount, via: "cash" });
+      renderWalletUI();
+      showMoneyToast(`+₹${amount} • ${reason}`, false);
+    }
+
+    function spendMoney(amount, reason) {
+      if (paymentMode === 'cash') {
+        if (walletBalance < amount) {
+          showMoneyToast(`Low Cash (₹${walletBalance})! Switch to Credit Card in Phone.`, true);
+          return false;
+        }
+        walletBalance -= amount;
+        transactions.push({ title: reason, amount: -amount, via: "cash" });
+        renderWalletUI();
+        showMoneyToast(`-₹${amount} (Cash) • ${reason}`, true);
+        return true;
+      } else {
+        const creditAvail = creditLimit - creditUsed;
+        if (creditAvail < amount) {
+          showMoneyToast(`Credit Limit Reached! Pay Card Bill first.`, true);
+          return false;
+        }
+        creditUsed += amount;
+        transactions.push({ title: reason, amount: -amount, via: "card" });
+        renderWalletUI();
+        showMoneyToast(`-₹${amount} (Credit Card) • ${reason}`, true);
+        return true;
+      }
+    }
+
+    function payCreditCardBill() {
+      if (creditUsed === 0) {
+        showMoneyToast("Credit Card bill is already ₹0!", false);
+        return;
+      }
+      if (walletBalance <= 0) {
+        showMoneyToast("No Cash available to pay Credit Card bill!", true);
+        return;
+      }
+      const payAmt = Math.min(walletBalance, creditUsed);
+      walletBalance -= payAmt;
+      creditUsed -= payAmt;
+      transactions.push({ title: "Credit Card Bill Paid", amount: -payAmt, via: "cash" });
+      renderWalletUI();
+      showMoneyToast(`✅ Paid ₹${payAmt} Credit Card Bill!`, false);
+    }
+
+    // =========================================================
+    // 1. 3D REAL AHMEDABAD MAP & SOLID COLLISION SYSTEM
+    // =========================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 190, 680);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 950);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    const solidColliders = [];
+    function addSolidBox(centerX, centerZ, width, depth) {
+      solidColliders.push({
+        minX: centerX - width / 2,
+        maxX: centerX + width / 2,
+        minZ: centerZ - depth / 2,
+        maxZ: centerZ + depth / 2
+      });
+    }
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.8);
+    hemiLight.position.set(0, 140, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.92);
+    dirLight.position.set(120, 190, 90);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    scene.add(dirLight);
+
+    // Ground
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(1200, 1200),
+      new THREE.MeshLambertMaterial({ color: 0x5c7a4e })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Sabarmati River
+    const riverPoints = [
+      new THREE.Vector3(115, 0.14, -290),
+      new THREE.Vector3(85, 0.14, -210),
+      new THREE.Vector3(35, 0.14, -125),
+      new THREE.Vector3(0, 0.14, -30),
+      new THREE.Vector3(-25, 0.14, 65),
+      new THREE.Vector3(-75, 0.14, 165),
+      new THREE.Vector3(-135, 0.14, 290)
+    ];
+    for (let i = 0; i < riverPoints.length - 1; i++) {
+      const p1 = riverPoints[i];
+      const p2 = riverPoints[i + 1];
+      const segLen = p1.distanceTo(p2) + 12;
+      const riverSeg = new THREE.Mesh(
+        new THREE.BoxGeometry(28, 0.16, segLen),
+        new THREE.MeshLambertMaterial({ color: 0x0284c7 })
+      );
+      riverSeg.position.lerpVectors(p1, p2, 0.5);
+      riverSeg.lookAt(p2);
+      scene.add(riverSeg);
+    }
+
+    // Sardar Patel Ring Road (Red-and-White Dashed Perimeter)
+    const ringPoints = [
+      [-140, -250], [20, -270], [165, -230], [240, -110],
+      [255, 25], [225, 190], [150, 245], [25, 255],
+      [-120, 225], [-210, 145], [-235, 10], [-215, -135], [-140, -250]
+    ];
+    for (let i = 0; i < ringPoints.length - 1; i++) {
+      const a = new THREE.Vector3(ringPoints[i][0], 0.18, ringPoints[i][1]);
+      const b = new THREE.Vector3(ringPoints[i + 1][0], 0.18, ringPoints[i + 1][1]);
+      const dist = a.distanceTo(b);
+      const steps = Math.floor(dist / 12);
+      for (let s = 0; s < steps; s++) {
+        const dash = new THREE.Mesh(
+          new THREE.BoxGeometry(4.5, 0.28, 8.5),
+          new THREE.MeshBasicMaterial({ color: s % 2 === 0 ? 0xef4444 : 0xffffff })
+        );
+        dash.position.lerpVectors(a, b, (s + 0.5) / steps);
+        dash.lookAt(b);
+        scene.add(dash);
+      }
+    }
+
+    // Major Ahmedabad Highways & Roads
+    function createRoad(x, z, w, d) {
+      const road = new THREE.Mesh(
+        new THREE.BoxGeometry(w, 0.16, d),
+        new THREE.MeshLambertMaterial({ color: 0x262b30 })
+      );
+      road.position.set(x, 0.08, z);
+      road.receiveShadow = true;
+      scene.add(road);
+    }
+
+    createRoad(145, 0, 14, 460);
+    createRoad(0, 25, 490, 14);
+    createRoad(55, 45, 14, 380);
+    createRoad(-145, -15, 14, 420);
+    createRoad(-55, -115, 380, 14);
+    createRoad(-75, 95, 220, 14);
+
+    // Signboard Helper
+    function makeSignTexture(text, subText = "") {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 504, 120);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(text.toUpperCase(), 256, subText ? 56 : 72);
+      if (subText) {
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText(subText, 256, 94);
+      }
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createSignboard(text, width, subText = "") {
+      const tex = makeSignTexture(text, subText);
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(width, 2.4, 0.4),
+        new THREE.MeshBasicMaterial({ map: tex })
+      );
+      mesh.userData.updateText = (newText) => {
+        if (mesh.material.map) mesh.material.map.dispose();
+        mesh.material.map = makeSignTexture(newText, subText);
+        mesh.material.needsUpdate = true;
+      };
+      return mesh;
+    }
+
+    // Open-Front Walk-In Building
+    function createWalkInBuilding(x, z, w, h, d, wallColor, labelText, hasDesks = false, hasWhiteboard = false, subText = "") {
+      const group = new THREE.Group();
+      const wallMat = new THREE.MeshLambertMaterial({ color: wallColor });
+
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(w, 0.25, d),
+        new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })
+      );
+      floor.position.y = 0.12;
+      floor.receiveShadow = true;
+      group.add(floor);
+
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.6), wallMat);
+      backWall.position.set(0, h / 2, -d / 2);
+
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, h, d), wallMat);
+      leftWall.position.set(-w / 2, h / 2, 0);
+
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, h, d), wallMat);
+      rightWall.position.set(w / 2, h / 2, 0);
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 0.8, d + 1), wallMat);
+      roof.position.set(0, h, 0);
+
+      group.add(backWall, leftWall, rightWall, roof);
+
+      addSolidBox(x, z - d / 2, w + 0.6, 0.8);
+      addSolidBox(x - w / 2, z, 0.8, d);
+      addSolidBox(x + w / 2, z, 0.8, d);
+
+      const sign = createSignboard(labelText, w * 0.88, subText);
+      sign.position.set(0, h - 1.2, d / 2 + 0.3);
+      group.add(sign);
+      group.userData.sign = sign;
+
+      if (hasWhiteboard) {
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(8, 3.2, 0.2),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        board.position.set(0, 4.2, -d / 2 + 0.45);
+        group.add(board);
+      }
+
+      if (hasDesks) {
+        const deskMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
+        for (let dx = -w / 3; dx <= w / 3; dx += w / 3) {
+          const desk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 1.4), deskMat);
+          desk.position.set(dx, 0.6, -1.5);
+          desk.castShadow = true;
+          group.add(desk);
+          addSolidBox(x + dx, z - 1.5, 2.6, 1.4);
+        }
+      }
+
+      group.position.set(x, 0, z);
+      scene.add(group);
+      return group;
+    }
+
+    // 1. East Ahmedabad Zone
+    const homeBuilding = createWalkInBuilding(126, 12, 18, 8, 16, 0xf5deb3, worldConfig.home, true, false, "EAST AHMEDABAD • VASTRAL");
+
+    // 3D Home Mandir / Pooja Shrine inside Home
+    const mandirGroup = new THREE.Group();
+    const mandirBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.8, 1.4), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
+    mandirBase.position.y = 0.9;
+    const mandirRoof = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.2, 4), new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+    mandirRoof.position.y = 2.4;
+    mandirRoof.rotation.y = Math.PI / 4;
+    const diyaGlow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+    diyaGlow.position.set(0, 1.9, 0.45);
+    mandirGroup.add(mandirBase, mandirRoof, diyaGlow);
+    mandirGroup.position.set(-5.5, 0.25, -5.2);
+    homeBuilding.add(mandirGroup);
+    addSolidBox(126 - 5.5, 12 - 5.2, 2.2, 1.4);
+
+    // SGS Inspection Office
+    createWalkInBuilding(172, 34, 24, 9.5, 18, 0xf97316, "SGS INSPECTION OFFICE", false, false, "QUALITY & INSPECTION");
+
+    const schoolBuilding = createWalkInBuilding(168, -42, 32, 11, 22, 0xfbbf24, worldConfig.school, true, true, "VASTRAL • વસ્ત્રાલ");
+    const clothShopBuilding = createWalkInBuilding(125, 58, 20, 8.5, 16, 0xf472b6, worldConfig.clothShop, false, false, "ONE-TIME OUTFITS");
+
+    const rackColors = [0x2563eb, 0xfacc15, 0x10b981];
+    rackColors.forEach((col, i) => {
+      const rx = -5 + i * 5;
+      const rack = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 2.2, 0.9),
+        new THREE.MeshLambertMaterial({ color: col })
+      );
+      rack.position.set(rx, 1.1, -3.5);
+      rack.castShadow = true;
+      clothShopBuilding.add(rack);
+      addSolidBox(125 + rx, 58 - 3.5, 3.2, 0.9);
+    });
+
+    // 2. Maninagar — Coaching Academy & Kankaria Lake
+    const tuitionBuilding = createWalkInBuilding(35, 85, 30, 10, 20, 0x3b82f6, worldConfig.tuition, true, true, "MANINAGAR • મણિનગર");
+
+    const kankariaLake = new THREE.Mesh(
+      new THREE.CircleGeometry(24, 36),
+      new THREE.MeshLambertMaterial({ color: 0x0284c7 })
+    );
+    kankariaLake.rotation.x = -Math.PI / 2;
+    kankariaLake.position.set(82, 0.16, 85);
+    scene.add(kankariaLake);
+
+    // 3. LJ University / LJ College
+    createWalkInBuilding(-165, 95, 32, 11, 22, 0x8b5cf6, "LJ COLLEGE • LJ UNIVERSITY", true, false, "SARKHEJ / MAKARBA");
+
+    // 4. Sabarmati Ashram
+    createWalkInBuilding(8, -135, 26, 8, 18, 0xf8fafc, "SABARMATI ASHRAM", false, false, "ગાંધી આશ્રમ સાબરમતી");
+
+    // 5. All Ahmedabad Area Landmark Buildings
+    const areaLandmarks = [
+      { x: 15,  z: -210, en: "CHANDKHEDA",        gu: "ચાંદખેડા • NORTH" },
+      { x: -65, z: -185, en: "GOTA • NH-147",     gu: "ગોતા" },
+      { x: -145,z: -65,  en: "THALTEJ",           gu: "થલતેજ • WEST" },
+      { x: -210,z: -35,  en: "BOPAL • SHILAJ",    gu: "બોપલ • શીલજ" },
+      { x: -165,z: 52,   en: "MAKARBA • SARKHEJ", gu: "મકરબા • સરખેજ" },
+      { x: 85,  z: 145,  en: "VATVA • NH-48",     gu: "વટવા • SOUTH" },
+      { x: 180, z: 195,  en: "HATHIJAN • NE-1",   gu: "હાથીજણ" },
+      { x: 30,  z: 242,  en: "ASLALI • NH-47",    gu: "અસલાલી" }
+    ];
+    areaLandmarks.forEach(lm => {
+      const b = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 8, 12),
+        new THREE.MeshLambertMaterial({ color: 0x334155 })
+      );
+      b.position.set(lm.x, 4, lm.z);
+      b.castShadow = true;
+      scene.add(b);
+      addSolidBox(lm.x, lm.z, 16, 12);
+
+      const s = createSignboard(lm.en, 15, lm.gu);
+      s.position.set(lm.x, 9.5, lm.z + 6.2);
+      scene.add(s);
+    });
+
+    // Chai & Maskabun Stall near East Home
+    const stallGroup = new THREE.Group();
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.4, 2.0), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
+    counter.position.y = 0.7;
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.25, 2.6), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+    canopy.position.y = 3.6;
+    const stallSign = createSignboard(worldConfig.stall, 4.4);
+    stallSign.scale.set(1, 0.45, 1);
+    stallSign.position.set(0, 3.8, 1.2);
+    stallGroup.add(counter, canopy, stallSign);
+    stallGroup.position.set(156, 0, 12);
+    scene.add(stallGroup);
+    addSolidBox(156, 12, 4.4, 2.0);
+
+    // Parked Family White Car outside Home
+    function createCar(x, z, color) {
+      const car = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.3, 4.4), new THREE.MeshLambertMaterial({ color }));
+      body.position.y = 0.95;
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.0, 2.5), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+      cabin.position.set(0, 1.9, -0.2);
+      car.add(body, cabin);
+      car.position.set(x, 0, z);
+      scene.add(car);
+      addSolidBox(x, z, 2.5, 4.5);
+      return car;
+    }
+    createCar(135, 2, 0xffffff);
+
+    // Moving Ahmedabad Traffic
+    const vehicles = [];
+    function spawnTrafficVehicle(x, z, w, h, d, color, axis, dir, speed) {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshLambertMaterial({ color })
+      );
+      body.position.y = h / 2 + 0.2;
+      body.castShadow = true;
+      group.add(body);
+
+      const brakeMat = new THREE.MeshBasicMaterial({ color: 0x450a0a });
+      const brakeBar = new THREE.Mesh(
+        new THREE.BoxGeometry(axis === 'z' ? w * 0.8 : 0.25, 0.35, axis === 'x' ? d * 0.8 : 0.25),
+        brakeMat
+      );
+      brakeBar.position.set(
+        axis === 'x' ? -dir * (w / 2 + 0.05) : 0,
+        0.9,
+        axis === 'z' ? -dir * (d / 2 + 0.05) : 0
+      );
+      group.add(brakeBar);
+
+      group.position.set(x, 0, z);
+      scene.add(group);
+      vehicles.push({ mesh: group, brakeMat, w, d, axis, dir, baseSpeed: speed, stopped: false });
+    }
+
+    spawnTrafficVehicle(148.5, -160, 2.8, 3.2, 9.0, 0xdc2626, 'z', 1, 0.36);
+    spawnTrafficVehicle(-160, 28.5, 9.0, 3.2, 2.8, 0x0284c7, 'x', 1, 0.35);
+    spawnTrafficVehicle(141.5, 160, 1.6, 2.0, 2.8, 0xfacc15, 'z', -1, 0.44);
+    spawnTrafficVehicle(160, 21.5, 2.8, 2.0, 1.6, 0xfacc15, 'x', -1, 0.42);
+    spawnTrafficVehicle(58.5, -100, 2.2, 1.5, 4.2, 0xf8fafc, 'z', 1, 0.46);
+    spawnTrafficVehicle(-141.5, 120, 2.8, 3.2, 8.5, 0xdc2626, 'z', -1, 0.38);
+
+    // =========================================================
+    // 2. MISSION WAYPOINT BEACON & DIRECTIONAL COMPASS ARROW
+    // =========================================================
+    const missionWaypoints = [
+      { label: "Home Living Area (East • Vastral)", pos: new THREE.Vector3(124, 0, 11) },
+      { label: "High School (Vastral Road)", pos: new THREE.Vector3(164, 0, -38) },
+      { label: "Coaching Academy (Maninagar)", pos: new THREE.Vector3(38, 0, 82) },
+      { label: "Home Study Desk (Board Revision)", pos: new THREE.Vector3(126, 0, 12.2) }
+    ];
+
+    const waypointGroup = new THREE.Group();
+    const wpRing = new THREE.Mesh(
+      new THREE.RingGeometry(2.0, 3.2, 32),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide })
+    );
+    wpRing.rotation.x = -Math.PI / 2;
+    wpRing.position.y = 0.25;
+
+    const wpBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.6, 0.6, 65, 16),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.35 })
+    );
+    wpBeam.position.y = 32.5;
+    waypointGroup.add(wpRing, wpBeam);
+    scene.add(waypointGroup);
+
+    const navArrowGroup = new THREE.Group();
+    const arrowCone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.45, 1.2, 12),
+      new THREE.MeshBasicMaterial({ color: 0x10b981 })
+    );
+    arrowCone.rotation.x = Math.PI / 2;
+    arrowCone.position.z = 0.6;
+    navArrowGroup.add(arrowCone);
+    scene.add(navArrowGroup);
+
+    // =========================================================
+    // 3. DETAILED CHARACTER FACE & HAIR BUILDER
+    // =========================================================
+    function createFaceTexture(opts = {}) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = opts.skin || '#f1c27d';
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+      ctx.beginPath(); ctx.arc(62, 152, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(194, 152, 20, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = opts.hair || '#1e1b18';
+      ctx.fillRect(0, 0, 256, 36);
+      if (opts.female) {
+        ctx.fillRect(0, 0, 24, 150);
+        ctx.fillRect(232, 0, 24, 150);
+      }
+
+      if (opts.bindi) {
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(128, 72, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = opts.hair || '#1e1b18';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(58, 92); ctx.lineTo(100, 88); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(156, 88); ctx.lineTo(198, 92); ctx.stroke();
+
+      if (opts.praying) {
+        ctx.strokeStyle = '#291d12';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(80, 118, 14, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.arc(176, 118, 14, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(80, 118, 20, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(176, 118, 20, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#291d12';
+        ctx.beginPath(); ctx.arc(80, 118, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(176, 118, 9, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(83, 114, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(179, 114, 3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if (opts.glasses) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(52, 98, 56, 38);
+        ctx.strokeRect(148, 98, 56, 38);
+        ctx.beginPath(); ctx.moveTo(108, 116); ctx.lineTo(148, 116); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#c68b59';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(128, 122);
+      ctx.lineTo(122, 152);
+      ctx.lineTo(133, 154);
+      ctx.stroke();
+
+      if (opts.mustache) {
+        ctx.fillStyle = opts.hair || '#1e1b18';
+        ctx.beginPath();
+        ctx.ellipse(128, 168, 30, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(128, 178, 26, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createPerson(shirtColor, pantsColor, scale = 1.0, options = {}) {
+      const person = new THREE.Group();
+      const legMat = new THREE.MeshLambertMaterial({ color: pantsColor });
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.3, 0.45), legMat);
+      leftLeg.position.set(-0.28, 0.65, 0);
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.3, 0.45), legMat);
+      rightLeg.position.set(0.28, 0.65, 0);
+
+      const torsoMat = new THREE.MeshLambertMaterial({ color: shirtColor });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 0.6), torsoMat);
+      torso.position.y = 2.0;
+
+      const skinColor = options.skin || 0xf1c27d;
+      const armMat = new THREE.MeshLambertMaterial({ color: skinColor });
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.2, 0.32), armMat);
+      leftArm.position.set(-0.74, 2.0, 0);
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.2, 0.32), armMat);
+      rightArm.position.set(0.74, 2.0, 0);
+
+      if (options.praying) {
+        leftArm.position.set(-0.3, 2.1, 0.35);
+        leftArm.rotation.x = -0.8;
+        leftArm.rotation.z = -0.35;
+        rightArm.position.set(0.3, 2.1, 0.35);
+        rightArm.rotation.x = -0.8;
+        rightArm.rotation.z = 0.35;
+      }
+
+      let broom = null;
+      if (options.cleaning) {
+        broom = new THREE.Group();
+        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.0, 8), new THREE.MeshLambertMaterial({ color: 0x92400e }));
+        const bristles = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, 0.18), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        bristles.position.y = -1.0;
+        broom.add(stick, bristles);
+        broom.position.set(0.78, 1.3, 0.35);
+        broom.rotation.x = 0.35;
+        person.add(broom);
+      }
+
+      if (options.inspectionBag) {
+        const bag = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.55, 0.7), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+        bag.position.set(0.78, 1.2, 0.1);
+        person.add(bag);
+      }
+
+      if (options.collegeBag) {
+        const cBag = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.1, 0.4), new THREE.MeshLambertMaterial({ color: 0x7c3aed }));
+        cBag.position.set(0, 2.05, -0.48);
+        person.add(cBag);
+      }
+
+      const skinMat = new THREE.MeshLambertMaterial({ color: skinColor });
+      const faceTex = createFaceTexture(options);
+      const faceMat = new THREE.MeshLambertMaterial({ map: faceTex });
+      const headMaterials = [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat];
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.78, 0.78), headMaterials);
+      head.position.y = 3.15;
+
+      const hairColor = options.hair || '#1e1b18';
+      if (!options.helmetColor && !options.policeCap) {
+        const hairMat = new THREE.MeshLambertMaterial({ color: hairColor });
+        const topHair = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.24, 0.84), hairMat);
+        topHair.position.set(0, 3.56, -0.02);
+        const backHair = new THREE.Mesh(
+          new THREE.BoxGeometry(0.84, options.female ? 0.95 : 0.55, 0.22),
+          hairMat
+        );
+        backHair.position.set(0, options.female ? 3.05 : 3.25, -0.36);
+        person.add(topHair, backHair);
+
+        if (options.bun) {
+          const bun = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), hairMat);
+          bun.position.set(0, 3.2, -0.52);
+          person.add(bun);
+        }
+      }
+
+      if (options.helmetColor) {
+        const helmet = new THREE.Mesh(
+          new THREE.BoxGeometry(0.88, 0.82, 0.88),
+          new THREE.MeshLambertMaterial({ color: options.helmetColor })
+        );
+        helmet.position.y = 3.2;
+        const visor = new THREE.Mesh(
+          new THREE.BoxGeometry(0.76, 0.34, 0.1),
+          new THREE.MeshBasicMaterial({ color: 0x0f172a })
+        );
+        visor.position.set(0, 3.22, 0.44);
+        person.add(helmet, visor);
+      }
+
+      if (options.policeCap) {
+        const capCrown = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.46, 0.42, 0.28, 16),
+          new THREE.MeshLambertMaterial({ color: 0x854d0e })
+        );
+        capCrown.position.y = 3.64;
+        const capPeak = new THREE.Mesh(
+          new THREE.BoxGeometry(0.6, 0.08, 0.35),
+          new THREE.MeshLambertMaterial({ color: 0x111827 })
+        );
+        capPeak.position.set(0, 3.52, 0.45);
+        person.add(capCrown, capPeak);
+      }
+
+      let backpack = null, idCard = null, watch = null;
+      if (options.isPlayer) {
+        backpack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.85, 1.1, 0.4),
+          new THREE.MeshLambertMaterial({ color: 0x0f172a })
+        );
+        backpack.position.set(0, 2.05, -0.48);
+        person.add(backpack);
+
+        idCard = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.3, 0.05),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+        );
+        idCard.position.set(0.26, 2.2, 0.32);
+        person.add(idCard);
+
+        watch = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.14, 0.22),
+          new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+        );
+        watch.position.set(-0.74, 1.5, 0.08);
+        person.add(watch);
+      }
+
+      person.add(leftLeg, rightLeg, torso, leftArm, rightArm, head);
+      person.scale.setScalar(scale);
+      person.traverse(obj => { if (obj.isMesh) obj.castShadow = true; });
+      person.userData = { legMat, torsoMat, backpack, idCard, watch, broom };
+      return person;
+    }
+
+    // Playable Student Character
+    const player = createPerson(0xf8fafc, 0x1e293b, 1.0, { isPlayer: true });
+    player.position.set(136, 0, 22);
+    scene.add(player);
+
+    // Rapido Bike + Captain
+    const rapidoRig = new THREE.Group();
+    const bikeBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.85, 0.9, 2.8),
+      new THREE.MeshLambertMaterial({ color: 0xfacc15 })
+    );
+    bikeBody.position.y = 0.8;
+    const wheel1 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 16), new THREE.MeshLambertMaterial({ color: 0x111111 }));
+    wheel1.rotation.z = Math.PI / 2; wheel1.position.set(0, 0.45, 1.05);
+    const wheel2 = wheel1.clone(); wheel2.position.set(0, 0.45, -1.05);
+
+    const rapidoCaptain = createPerson(0xfacc15, 0x111827, 0.95, { helmetColor: 0xfacc15 });
+    rapidoCaptain.position.set(0, 0.35, 0.55);
+
+    rapidoRig.add(bikeBody, wheel1, wheel2, rapidoCaptain);
+    rapidoRig.visible = false;
+    player.add(rapidoRig);
+
+    // =========================================================
+    // 4. ALL FAMILY, CLOTH SHOP, DAILY ROUTINE NPCs + DESKS
+    // =========================================================
+    const interactables = [
+      {
+        id: "father", type: "npc", role: "family", giftAmount: 200,
+        name: worldConfig.father,
+        pos: new THREE.Vector3(142, 0, 16),
+        startPos: new THREE.Vector3(142, 0, 16),
+        endPos: new THREE.Vector3(168, 0, 38),
+        patrolSpeed: 0.045,
+        color: 0xf97316, scale: 1.02,
+        faceOpts: { mustache: true, inspectionBag: true },
+        getDialog: (gotGift) => gotGift
+          ? `I am heading to my SGS Inspection job now, ${worldConfig.player}! Take ₹200 pocket money and focus on your 10th Board Exams.`
+          : `I am on duty at my SGS Inspection job today, ${worldConfig.player}! Study well at ${worldConfig.school}.`
+      },
+      {
+        id: "mother", type: "npc", role: "family", giftAmount: 150,
+        name: worldConfig.mother,
+        pos: new THREE.Vector3(128, 0, 14),
+        startPos: new THREE.Vector3(123, 0, 14),
+        endPos: new THREE.Vector3(132, 0, 14),
+        patrolSpeed: 0.025,
+        color: 0xdb2777, scale: 0.96,
+        faceOpts: { female: true, bindi: true, cleaning: true },
+        getDialog: (gotGift) => gotGift
+          ? `I am finishing the home cleaning right now, ${worldConfig.player}. Take ₹150 and your packed lunch box!`
+          : `Home cleaning is almost done, ${worldConfig.player}! Message me when you reach ${worldConfig.tuition}.`
+      },
+      {
+        id: "grandmother", type: "npc", role: "family", giftAmount: 100,
+        name: worldConfig.grandmother,
+        pos: new THREE.Vector3(120.5, 0, 8.8),
+        rotY: Math.PI,
+        color: 0xd97706, scale: 0.94,
+        faceOpts: { female: true, bindi: true, glasses: true, hair: '#cbd5e1', bun: true, praying: true },
+        getDialog: (gotGift) => gotGift
+          ? `Jai Shri Krishna, ${worldConfig.player}! I was just praying for your 10th board success. Keep this ₹100 blessing.`
+          : `My prayers and blessings are always with you, ${worldConfig.player}!`
+      },
+      {
+        id: "brother", type: "npc", role: "family", giftAmount: 100,
+        name: worldConfig.brother,
+        pos: new THREE.Vector3(132, 0, 3),
+        color: 0x0ea5e9, scale: 1.03,
+        faceOpts: {},
+        getDialog: (gotGift) => gotGift
+          ? `Here is ₹100 extra for Rapido fare, ${worldConfig.player}. Revise your 10th Std Maths formulas!`
+          : `Make sure you revise your 10th Std Maths formulas and ride safely across Ahmedabad!`
+      },
+      {
+        id: "cousin", type: "npc", role: "family",
+        name: worldConfig.cousin,
+        pos: new THREE.Vector3(110, 0, 26),
+        startPos: new THREE.Vector3(110, 0, 26),
+        endPos: new THREE.Vector3(-156, 0, 99),
+        patrolSpeed: 0.14,
+        color: 0x8b5cf6, scale: 0.98,
+        faceOpts: { collegeBag: true },
+        getDialog: () => `Hey ${worldConfig.player}! I am going to LJ College (Makarba/Sarkhej) for my lectures. See you in the evening!`
+      },
+      {
+        id: "niece", type: "npc", role: "family",
+        name: worldConfig.niece,
+        pos: new THREE.Vector3(122, 0, 15),
+        color: 0xf472b6, scale: 0.62,
+        faceOpts: { female: true },
+        getDialog: () => `Bye-bye ${worldConfig.player}! Come back soon after school and tuition!`
+      },
+      {
+        id: "clothShopKeeper", type: "shop", role: "street",
+        name: `${worldConfig.clothShop} Counter`,
+        pos: new THREE.Vector3(127, 0, 61),
+        color: 0xec4899, scale: 1.0,
+        faceOpts: { female: true, bindi: true }
+      },
+      {
+        id: "police", type: "npc", role: "street",
+        name: "Ahmedabad Traffic Police (Chokdi)",
+        pos: new THREE.Vector3(153, 0, 33),
+        color: 0xd6b88d, pants: 0xb08d57, scale: 1.02,
+        faceOpts: { mustache: true, policeCap: true },
+        getDialog: () => `Cross carefully at the Vastral-Ring Road Chokdi! All AMTS buses, BRTS buses, and GJ-01 autos obey safety rules.`
+      },
+      {
+        id: "chai", type: "chai", role: "street",
+        name: `${worldConfig.stall} (₹30)`,
+        pos: new THREE.Vector3(156, 0, 14.5),
+        color: 0xf97316, scale: 0.98,
+        faceOpts: { mustache: true },
+        getDialog: (paid) => paid
+          ? `Hot masala chai & maskabun served (-₹30)! Your Energy is restored to 100%!`
+          : `Chai & maskabun cost ₹30, ${worldConfig.player}. Collect pocket money or switch to Credit Card in your Phone!`
+      },
+      {
+        id: "ashramGuide", type: "npc", role: "street",
+        name: "Sabarmati Ashram Guide",
+        pos: new THREE.Vector3(8, 0, -124),
+        color: 0xf8fafc, pants: 0xf8fafc, scale: 1.0,
+        faceOpts: { glasses: true, hair: '#cbd5e1' },
+        getDialog: () => `Welcome to Sabarmati Ashram (ગાંધી આશ્રમ) on the banks of the Sabarmati River!`
+      },
+      {
+        id: "principal", type: "npc", role: "school",
+        name: worldConfig.principal,
+        pos: new THREE.Vector3(163, 0, -37),
+        color: 0x059669, scale: 1.02,
+        faceOpts: { glasses: true, mustache: true, hair: '#475569' },
+        getDialog: () => `Welcome to ${worldConfig.school}, ${worldConfig.player}! Solve the study desk quiz inside to earn +35 XP and ₹150 reward.`
+      },
+      {
+        id: "tuitionSir", type: "npc", role: "tuition",
+        name: worldConfig.tuitionSir,
+        pos: new THREE.Vector3(35, 0, 81),
+        color: 0x1e40af, scale: 1.02,
+        faceOpts: { glasses: true },
+        getDialog: () => `Welcome to ${worldConfig.tuition} in Maninagar (મણિનગર), ${worldConfig.player}! Solve the Science desk quiz for +35 XP and ₹150.`
+      },
+      {
+        id: "friend1", type: "npc", role: "tuition",
+        name: worldConfig.friend1,
+        pos: new THREE.Vector3(41, 0, 80),
+        color: 0x7c3aed, scale: 0.98,
+        faceOpts: {},
+        getDialog: () => `Hey ${worldConfig.player}! Glad your Rapido got you to Maninagar on time. Let's take the desk test!`
+      },
+      {
+        id: "friend2", type: "npc", role: "tuition",
+        name: worldConfig.friend2,
+        pos: new THREE.Vector3(29, 0, 80),
+        color: 0x0284c7, scale: 0.98,
+        faceOpts: {},
+        getDialog: () => `After classes finish in Maninagar, let's walk by Kankaria Lake before heading back!`
+      },
+      {
+        id: "deskSchool", type: "desk",
+        name: `${worldConfig.school} Desk (Std 10 Maths)`,
+        pos: new THREE.Vector3(168, 0, -42.5),
+        quizIndex: 0
+      },
+      {
+        id: "deskTuition", type: "desk",
+        name: `${worldConfig.tuition} Desk (Std 10 Science)`,
+        pos: new THREE.Vector3(35, 0, 84.5),
+        quizIndex: 1
+      },
+      {
+        id: "deskHome", type: "desk",
+        name: `${worldConfig.home} Study Desk (Board Revision)`,
+        pos: new THREE.Vector3(126, 0, 11.5),
+        quizIndex: 2
+      }
+    ];
+
+    interactables.forEach(item => {
+      if (item.type === "npc" || item.type === "chai" || item.type === "shop") {
+        const mesh = createPerson(item.color, item.pants || 0x334155, item.scale || 1.0, item.faceOpts || {});
+        mesh.position.copy(item.pos);
+        if (item.rotY !== undefined) mesh.rotation.y = item.rotY;
+        scene.add(mesh);
+        item.mesh = mesh;
+        item.dir = 1;
+      }
+    });
+
+    // =========================================================
+    // 5. APPLY START-SCREEN CUSTOM NAMES TO 3D WORLD & UI
+    // =========================================================
+    function openStartModal() {
+      document.getElementById('start-modal').style.display = 'flex';
+    }
+
+    function openStartModalFromPhone() {
+      document.getElementById('phone-ui').style.display = 'none';
+      openStartModal();
+    }
+
+    function getVal(id, fallback) {
+      const v = document.getElementById(id).value.trim();
+      return v.length > 0 ? v : fallback;
+    }
+
+    function applyCustomNamesAndStart() {
+      worldConfig.player = getVal('inp-player', 'Student');
+      worldConfig.home = getVal('inp-home', 'My Home');
+      worldConfig.school = getVal('inp-school', 'High School');
+      worldConfig.tuition = getVal('inp-tuition', 'Coaching Academy');
+      worldConfig.clothShop = getVal('inp-clothshop', 'Ahmedabad Cloth Shop');
+      worldConfig.stall = getVal('inp-stall', 'Chai & Maskabun Stall');
+
+      worldConfig.father = getVal('inp-father', 'Father');
+      worldConfig.mother = getVal('inp-mother', 'Mother');
+      worldConfig.grandmother = getVal('inp-grandmother', 'Grandmother');
+      worldConfig.brother = getVal('inp-brother', 'Elder Brother');
+      worldConfig.cousin = getVal('inp-cousin', 'Cousin');
+      worldConfig.niece = getVal('inp-niece', 'Little Niece');
+
+      worldConfig.principal = getVal('inp-principal', 'School Principal');
+      worldConfig.tuitionSir = getVal('inp-tuitionsir', 'Tuition Sir');
+      worldConfig.friend1 = getVal('inp-friend1', 'Friend 1');
+      worldConfig.friend2 = getVal('inp-friend2', 'Friend 2');
+
+      homeBuilding.userData.sign.userData.updateText(worldConfig.home);
+      schoolBuilding.userData.sign.userData.updateText(worldConfig.school);
+      tuitionBuilding.userData.sign.userData.updateText(worldConfig.tuition);
+      clothShopBuilding.userData.sign.userData.updateText(worldConfig.clothShop);
+      stallSign.userData.updateText(worldConfig.stall);
+
+      const mapById = {
+        father: `${worldConfig.father} (SGS Inspection)`,
+        mother: `${worldConfig.mother} (Cleaning Home)`,
+        grandmother: `${worldConfig.grandmother} (Praying)`,
+        brother: worldConfig.brother,
+        cousin: `${worldConfig.cousin} (Going to LJ College)`,
+        niece: worldConfig.niece,
+        clothShopKeeper: `${worldConfig.clothShop}`,
+        chai: `${worldConfig.stall} (₹30)`,
+        principal: `${worldConfig.principal} (${worldConfig.school})`,
+        tuitionSir: `${worldConfig.tuitionSir} (${worldConfig.tuition})`,
+        friend1: `${worldConfig.friend1} (${worldConfig.tuition})`,
+        friend2: `${worldConfig.friend2} (${worldConfig.tuition})`,
+        deskSchool: `${worldConfig.school} Desk (Std 10 Maths)`,
+        deskTuition: `${worldConfig.tuition} Desk (Std 10 Science)`,
+        deskHome: `${worldConfig.home} Desk (Board Revision)`
+      };
+      interactables.forEach(item => {
+        if (mapById[item.id]) item.name = mapById[item.id];
+      });
+
+      missionWaypoints[0].label = `${worldConfig.home} (Family)`;
+      missionWaypoints[1].label = `${worldConfig.school} (Vastral Rd)`;
+      missionWaypoints[2].label = `${worldConfig.tuition} (Maninagar)`;
+      missionWaypoints[3].label = `${worldConfig.home} Study Desk`;
+
+      document.getElementById('hud-player-name').innerText = `${worldConfig.player} • Std 10`;
+      document.getElementById('phone-owner-title').innerText = `${worldConfig.player}'s Phone`;
+      document.getElementById('shop-modal-title').innerText = `👕 ${worldConfig.clothShop.toUpperCase()}`;
+      document.getElementById('ride-btn-home').innerText = `🏠 East: ${worldConfig.home} (₹60)`;
+      document.getElementById('ride-btn-school').innerText = `🏫 East: ${worldConfig.school} (₹60)`;
+      document.getElementById('ride-btn-tuition').innerText = `📚 South: ${worldConfig.tuition} (₹60)`;
+
+      document.getElementById('phone-schedule-list').innerHTML = `
+        <li><strong>07:20 AM – 12:20 PM:</strong> ${worldConfig.school} (Vastral Rd)</li>
+        <li><strong>01:30 PM – 05:30 PM:</strong> ${worldConfig.tuition} (Maninagar)</li>
+        <li><strong>Family:</strong> ${worldConfig.father} (SGS Job) • ${worldConfig.cousin} (LJ College)</li>
+      `;
+
+      document.getElementById('phone-chats-container').innerHTML = `
+        <div class="chat-item"><strong>${worldConfig.father}:</strong> Reached my SGS Inspection site! Study well for 10th Boards, ${worldConfig.player}.</div>
+        <div class="chat-item"><strong>${worldConfig.mother}:</strong> Finished cleaning the house. Lunch box is in your bag!</div>
+        <div class="chat-item"><strong>${worldConfig.grandmother}:</strong> Jai Shri Krishna ${worldConfig.player}, prayed for your good results!</div>
+        <div class="chat-item"><strong>${worldConfig.cousin}:</strong> Just reached LJ College (Sarkhej/Makarba) for classes!</div>
+      `;
+
+      if (missionStep === 0) {
+        document.getElementById('mission-text').innerText =
+          `Mission 1: Talk to ${worldConfig.father} (SGS Job), ${worldConfig.mother} (Cleaning), or ${worldConfig.grandmother} (Praying).`;
+      }
+
+      document.getElementById('start-modal').style.display = 'none';
+    }
+
+    // 10th Std Board Exam Mini-Quizzes
+    const quizzes = [
+      {
+        subject: "GSEB STD 10 • MATHEMATICS (STANDARD)",
+        question: "If sin A = 3/5, what is the value of cos A?",
+        options: ["4/5", "3/4", "5/3", "1/2"],
+        answer: 0
+      },
+      {
+        subject: "GSEB STD 10 • SCIENCE (ELECTRICITY)",
+        question: "What is the SI unit of electrical resistance?",
+        options: ["Volt", "Ampere", "Ohm (Ω)", "Watt"],
+        answer: 2
+      },
+      {
+        subject: "GSEB STD 10 • MATHEMATICS (QUADRATIC EQUATIONS)",
+        question: "What is the discriminant (D) of x² - 5x + 6 = 0?",
+        options: ["25", "1", "-1", "49"],
+        answer: 1
+      }
+    ];
+    const solvedQuizzes = new Set();
+
+    let studyXP = 0;
+    let energy = 100;
+    let onRapido = false;
+    let missionStep = 0;
+    let activeTarget = null;
+    const keys = {};
+    let joyX = 0, joyY = 0;
+
+    // =========================================================
+    // 6. ONE-TIME OUTFIT PURCHASES & CLOTH SHOP UI
+    // =========================================================
+    const outfits = [
+      { id: "uniform", label: "School Uniform 👔", cost: 0, owned: true, shirt: 0xf8fafc, pants: 0x1e293b, bag: true, idCard: true, watch: false },
+      { id: "casual",  label: "Casual Tuition 🧥", cost: 150, owned: false, shirt: 0x2563eb, pants: 0x334155, bag: true, idCard: false, watch: true },
+      { id: "cricket", label: "Cricket Sports Kit 🏏", cost: 200, owned: false, shirt: 0xfacc15, pants: 0xeab308, bag: false, idCard: false, watch: true }
+    ];
+    let currentOutfitIdx = 0;
+
+    function applyOutfitVisuals(idx) {
+      currentOutfitIdx = idx;
+      const o = outfits[idx];
+      const ud = player.userData;
+      ud.torsoMat.color.setHex(o.shirt);
+      ud.legMat.color.setHex(o.pants);
+      if (ud.backpack) ud.backpack.visible = o.bag;
+      if (ud.idCard) ud.idCard.visible = o.idCard;
+      if (ud.watch) ud.watch.visible = o.watch;
+      document.getElementById('outfit-status').innerText = `Outfit: ${o.label}`;
+      renderOutfitLists();
+    }
+
+    function buyOrWearOutfit(idx) {
+      const o = outfits[idx];
+      if (!o.owned) {
+        if (!spendMoney(o.cost, `Bought ${o.label}`)) {
+          document.getElementById('shop-feedback').innerText =
+            `❌ Not enough balance! Switch to Credit Card in Phone → Wallet or earn more ₹.`;
+          return false;
+        }
+        o.owned = true;
+        document.getElementById('shop-feedback').innerText =
+          `✅ Purchased ${o.label} (One-Time)! You can now wear it anytime for free.`;
+      } else {
+        document.getElementById('shop-feedback').innerText = `👕 Wearing ${o.label} (Already Owned - ₹0).`;
+      }
+      applyOutfitVisuals(idx);
+      return true;
+    }
+
+    function renderOutfitLists() {
+      const buildButtons = () => outfits.map((o, i) => {
+        const statusTag = i === currentOutfitIdx
+          ? "Wearing"
+          : o.owned
+          ? "✅ Owned (Wear Free)"
+          : `Buy ₹${o.cost} (1-Time)`;
+        return `<button class="outfit-btn" onclick="buyOrWearOutfit(${i})">
+          <span>${o.label}</span>
+          <span style="font-size:11px; color:${o.owned ? '#6ee7b7' : '#facc15'};">${statusTag}</span>
+        </button>`;
+      }).join('');
+
+      document.getElementById('phone-outfits-list').innerHTML = buildButtons();
+      document.getElementById('shop-items-list').innerHTML = buildButtons();
+    }
+
+    function openShopModal() {
+      document.getElementById('shop-feedback').innerText =
+        `Payment Mode: ${paymentMode === 'card' ? '💳 Credit Card' : '💵 Cash Wallet'}`;
+      renderOutfitLists();
+      document.getElementById('shop-modal').style.display = 'flex';
+    }
+
+    function closeShopModal() {
+      document.getElementById('shop-modal').style.display = 'none';
+    }
+
+    function cycleOutfit() {
+      for (let step = 1; step <= outfits.length; step++) {
+        const nextIdx = (currentOutfitIdx + step) % outfits.length;
+        if (outfits[nextIdx].owned) {
+          applyOutfitVisuals(nextIdx);
+          showMoneyToast(`👕 Outfit: ${outfits[nextIdx].label}`, false);
+          return;
+        }
+      }
+    }
+
+    // =========================================================
+    // 7. FREE-LOOK CAMERA & MULTI-TOUCH CONTROLS
+    // =========================================================
+    const cameraPresets = [
+      { name: "Back View", yaw: 0, pitch: 0.48 },
+      { name: "Right Side", yaw: Math.PI / 2, pitch: 0.42 },
+      { name: "Front View", yaw: Math.PI, pitch: 0.42 },
+      { name: "Left Side", yaw: -Math.PI / 2, pitch: 0.42 }
+    ];
+    let camPresetIndex = 0;
+    let cameraYaw = 0;
+    let cameraPitch = 0.48;
+    let lookPointerId = null;
+    let prevLookX = 0;
+    let prevLookY = 0;
+
+    function cycleCameraSide() {
+      camPresetIndex = (camPresetIndex + 1) % cameraPresets.length;
+      cameraYaw = cameraPresets[camPresetIndex].yaw;
+      cameraPitch = cameraPresets[camPresetIndex].pitch;
+      document.getElementById('cam-status').innerText = `Camera: ${cameraPresets[camPresetIndex].name} 📷`;
+      showMoneyToast(`📷 Camera: ${cameraPresets[camPresetIndex].name}`, false);
+    }
+
+    renderer.domElement.addEventListener('pointerdown', e => {
+      if (lookPointerId === null) {
+        lookPointerId = e.pointerId;
+        prevLookX = e.clientX;
+        prevLookY = e.clientY;
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (e.pointerId !== lookPointerId) return;
+      const dx = e.clientX - prevLookX;
+      const dy = e.clientY - prevLookY;
+      prevLookX = e.clientX;
+      prevLookY = e.clientY;
+
+      cameraYaw -= dx * 0.0085;
+      cameraPitch = Math.max(0.12, Math.min(1.25, cameraPitch + dy * 0.0065));
+      document.getElementById('cam-status').innerText = `Camera: Free Look 📷`;
+    });
+
+    window.addEventListener('pointerup', e => { if (e.pointerId === lookPointerId) lookPointerId = null; });
+    window.addEventListener('pointercancel', e => { if (e.pointerId === lookPointerId) lookPointerId = null; });
+
+    window.addEventListener('keydown', e => {
+      if (document.getElementById('start-modal').style.display === 'flex') return;
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === 'f') triggerAction();
+      if (k === 'p') togglePhone();
+      if (k === 'r') useRapido('toggle');
+      if (k === 'c') cycleCameraSide();
+      if (k === 'o') cycleOutfit();
+      if (k === 'n') openStartModal();
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    // Multi-Touch Mobile Joystick
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyTouchId = null;
+
+    joyZone.addEventListener('touchstart', e => {
+      e.stopPropagation();
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      updateJoy(t);
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyTouchId) updateJoy(e.changedTouches[i]);
+      }
+    }, { passive: false });
+
+    joyZone.addEventListener('touchend', e => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyTouchId) {
+          joyTouchId = null; joyX = 0; joyY = 0;
+          joyKnob.style.transform = `translate(0px, 0px)`;
+        }
+      }
+    });
+
+    function updateJoy(touch) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = touch.clientX - cx;
+      const dy = touch.clientY - cy;
+      const dist = Math.min(Math.hypot(dx, dy), 30);
+      const angle = Math.atan2(dy, dx);
+      joyX = (Math.cos(angle) * dist) / 30;
+      joyY = (Math.sin(angle) * dist) / 30;
+      joyKnob.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px)`;
+    }
+
+    // Smartphone Functions
+    function togglePhone() {
+      const phone = document.getElementById('phone-ui');
+      phone.style.display = phone.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function switchPhoneTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.phone-tab-content').forEach(c => c.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    function useRapido(dest) {
+      if (dest === 'toggle') {
+        if (!onRapido) {
+          if (!spendMoney(40, "Rapido Captain Ride")) return;
+          onRapido = true;
+        } else {
+          onRapido = false;
+        }
+        rapidoRig.visible = onRapido;
+        document.getElementById('mode-status').innerText = onRapido
+          ? "Rapido Ride 🏍️"
+          : "Walking 🚶";
+        return;
+      }
+
+      if (!spendMoney(60, `Rapido Ride (${dest})`)) return;
+
+      onRapido = true;
+      rapidoRig.visible = true;
+      document.getElementById('mode-status').innerText = "Rapido Ride 🏍️";
+
+      if (dest === 'home') player.position.set(136, 0, 22);
+      else if (dest === 'school') player.position.set(158, 0, -35);
+      else if (dest === 'tuition') player.position.set(42, 0, 74);
+      else if (dest === 'ljcollege') player.position.set(-158, 0, 96);
+      else if (dest === 'ashram') player.position.set(8, 0, -118);
+      document.getElementById('phone-ui').style.display = 'none';
+    }
+
+    function updateHUDStats() {
+      document.getElementById('study-score').innerText = `XP: ${Math.min(studyXP, 100)}/100 • ⚡ ${energy}%`;
+    }
+
+    function triggerActionFromPhone() {
+      if (!activeTarget) {
+        showMoneyToast("Walk closer to a person, desk, or shop first!", true);
+        return;
+      }
+      document.getElementById('phone-ui').style.display = 'none';
+      triggerAction();
+    }
+
+    // Interaction Logic
+    function triggerAction() {
+      if (!activeTarget) return;
+
+      if (activeTarget.type === 'shop') {
+        openShopModal();
+        return;
+      }
+
+      if (activeTarget.type === 'chai') {
+        const paid = spendMoney(30, `${worldConfig.stall}`);
+        if (paid) {
+          energy = 100;
+          updateHUDStats();
+        }
+        document.getElementById('dialog-speaker').innerText = activeTarget.name;
+        document.getElementById('dialog-text').innerText = activeTarget.getDialog(paid);
+        document.getElementById('dialog-box').style.display = 'block';
+        return;
+      }
+
+      if (activeTarget.type === 'npc') {
+        let gotGift = false;
+        if (activeTarget.giftAmount && !giftedNPCs.has(activeTarget.id)) {
+          giftedNPCs.add(activeTarget.id);
+          addMoney(activeTarget.giftAmount, `From ${activeTarget.name}`);
+          gotGift = true;
+        }
+
+        document.getElementById('dialog-speaker').innerText = activeTarget.name;
+        document.getElementById('dialog-text').innerText = activeTarget.getDialog(gotGift);
+        document.getElementById('dialog-box').style.display = 'block';
+
+        if (activeTarget.role === 'family' && missionStep === 0) {
+          missionStep = 1;
+          document.getElementById('mission-text').innerText =
+            `Mission 2: Go to ${worldConfig.school} (Vastral Rd) and talk to ${worldConfig.principal} or sit at the desk.`;
+          document.getElementById('clock').innerText = "07:20 AM • SCHOOL";
+        } else if (activeTarget.role === 'school' && missionStep <= 1) {
+          missionStep = 2;
+          document.getElementById('mission-text').innerText =
+            `Mission 3: Open Phone -> Book Rapido to ${worldConfig.tuition} (Maninagar).`;
+          document.getElementById('clock').innerText = "01:30 PM • TUITION";
+        } else if (activeTarget.role === 'tuition' && missionStep <= 2) {
+          missionStep = 3;
+          document.getElementById('mission-text').innerText =
+            `Mission 4: Complete tuition test & return to ${worldConfig.home} Study Desk for revision!`;
+          document.getElementById('clock').innerText = "05:30 PM • EVENING";
+        }
+      } else if (activeTarget.type === 'desk') {
+        openStudyModal(activeTarget.quizIndex);
+      }
+    }
+
+    function closeDialog() {
+      document.getElementById('dialog-box').style.display = 'none';
+    }
+
+    // Study Desk Quiz Logic
+    function openStudyModal(idx) {
+      const q = quizzes[idx];
+      document.getElementById('study-subject').innerText = q.subject;
+      document.getElementById('study-question').innerText = q.question;
+      document.getElementById('study-feedback').innerText = "";
+
+      const optContainer = document.getElementById('study-options');
+      optContainer.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerText = opt;
+        btn.onclick = () => {
+          if (i === q.answer) {
+            if (!solvedQuizzes.has(idx)) {
+              solvedQuizzes.add(idx);
+              studyXP += 35;
+              addMoney(150, "Study Desk Reward");
+              updateHUDStats();
+              document.getElementById('study-feedback').innerText = "✅ Correct! +35 XP & +₹150 earned!";
+            } else {
+              document.getElementById('study-feedback').innerText = "✅ Already completed! Great revision.";
+            }
+          } else {
+            document.getElementById('study-feedback').innerText = "❌ Try again! Review your 10th Std formula.";
+          }
+        };
+        optContainer.appendChild(btn);
+      });
+
+      document.getElementById('study-modal').style.display = 'flex';
+    }
+
+    function closeStudyModal() {
+      document.getElementById('study-modal').style.display = 'none';
+    }
+
+    // =========================================================
+    // 8. LIVE AHMEDABAD MINI-MAP RADAR RENDERER
+    // =========================================================
+    const minimapCanvas = document.getElementById('minimap');
+    const mctx = minimapCanvas.getContext('2d');
+
+    function drawAhmedabadMinimap() {
+      const w = minimapCanvas.width;
+      const h = minimapCanvas.height;
+      mctx.clearRect(0, 0, w, h);
+
+      mctx.fillStyle = '#1e293b';
+      mctx.fillRect(0, 0, w, h);
+
+      const toMapX = (wx) => (wx + 280) / 560 * w;
+      const toMapY = (wz) => (wz + 290) / 580 * h;
+
+      mctx.strokeStyle = '#ef4444';
+      mctx.lineWidth = 2;
+      mctx.setLineDash([3, 3]);
+      mctx.beginPath();
+      ringPoints.forEach((pt, idx) => {
+        if (idx === 0) mctx.moveTo(toMapX(pt[0]), toMapY(pt[1]));
+        else mctx.lineTo(toMapX(pt[0]), toMapY(pt[1]));
+      });
+      mctx.stroke();
+      mctx.setLineDash([]);
+
+      mctx.strokeStyle = '#0284c7';
+      mctx.lineWidth = 4;
+      mctx.beginPath();
+      riverPoints.forEach((pt, idx) => {
+        if (idx === 0) mctx.moveTo(toMapX(pt.x), toMapY(pt.z));
+        else mctx.lineTo(toMapX(pt.x), toMapY(pt.z));
+      });
+      mctx.stroke();
+
+      const drawDot = (wx, wz, color, r = 3.2) => {
+        mctx.fillStyle = color;
+        mctx.beginPath();
+        mctx.arc(toMapX(wx), toMapY(wz), r, 0, Math.PI * 2);
+        mctx.fill();
+      };
+
+      drawDot(8, -135, '#34d399', 3.5);
+      drawDot(126, 12, '#facc15', 4.0);
+      drawDot(35, 85, '#f472b6', 3.5);
+      drawDot(-165, 95, '#a855f7', 3.5);
+
+      drawDot(player.position.x, player.position.z, '#38bdf8', 4.2);
+    }
+
+    // =========================================================
+    // 9. COLLISION CHECKER, FAMILY ROUTINES & MAIN LOOP
+    // =========================================================
+    let pulseTime = 0;
+
+    function isPositionBlocked(nx, nz) {
+      const radius = onRapido ? 1.15 : 0.65;
+
+      for (const box of solidColliders) {
+        if (
+          nx + radius > box.minX &&
+          nx - radius < box.maxX &&
+          nz + radius > box.minZ &&
+          nz - radius < box.maxZ
+        ) {
+          return true;
+        }
+      }
+
+      for (const v of vehicles) {
+        const halfW = v.w / 2;
+        const halfD = v.d / 2;
+        const vx = v.mesh.position.x;
+        const vz = v.mesh.position.z;
+        if (
+          nx + radius > vx - halfW &&
+          nx - radius < vx + halfW &&
+          nz + radius > vz - halfD &&
+          nz - radius < vz + halfD
+        ) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function updateFamilyRoutines() {
+      interactables.forEach(item => {
+        if (!item.mesh) return;
+
+        if (item.id === 'mother' && item.mesh.userData.broom) {
+          item.mesh.userData.broom.rotation.z = Math.sin(pulseTime * 2.5) * 0.35;
+        }
+
+        if (item.id === 'grandmother') {
+          item.mesh.rotation.x = Math.sin(pulseTime * 1.2) * 0.06;
+        }
+
+        if (item.startPos && item.endPos) {
+          const target = item.dir === 1 ? item.endPos : item.startPos;
+          const dist = item.mesh.position.distanceTo(target);
+          if (dist > 0.6) {
+            const step = target.clone().sub(item.mesh.position).normalize().multiplyScalar(item.patrolSpeed);
+            item.mesh.position.add(step);
+            item.pos.copy(item.mesh.position);
+            item.mesh.lookAt(target.x, item.mesh.position.y, target.z);
+          } else {
+            if (!item.waitTimer) item.waitTimer = 0;
+            item.waitTimer++;
+            if (item.waitTimer > 420) {
+              item.dir *= -1;
+              item.waitTimer = 0;
+            }
+          }
+        }
+      });
+    }
+
+    function shouldVehicleStop(v) {
+      const vx = v.mesh.position.x;
+      const vz = v.mesh.position.z;
+      const halfLen = (v.axis === 'z' ? v.d : v.w) / 2;
+      const safeStopDist = halfLen + 9.5;
+
+      if (v.axis === 'z') {
+        const forwardDist = (player.position.z - vz) * v.dir;
+        const lateralDist = Math.abs(player.position.x - vx);
+        if (forwardDist > 0 && forwardDist < safeStopDist && lateralDist < (v.w / 2 + 2.4)) return true;
+      } else {
+        const forwardDist = (player.position.x - vx) * v.dir;
+        const lateralDist = Math.abs(player.position.z - vz);
+        if (forwardDist > 0 && forwardDist < safeStopDist && lateralDist < (v.d / 2 + 2.4)) return true;
+      }
+
+      for (const other of vehicles) {
+        if (other === v || other.axis !== v.axis || other.dir !== v.dir) continue;
+        if (v.axis === 'z') {
+          const forwardDist = (other.mesh.position.z - vz) * v.dir;
+          const lateralDist = Math.abs(other.mesh.position.x - vx);
+          if (forwardDist > 0 && forwardDist < safeStopDist + 3 && lateralDist < 2.5) return true;
+        } else {
+          const forwardDist = (other.mesh.position.x - vx) * v.dir;
+          const lateralDist = Math.abs(other.mesh.position.z - vz);
+          if (forwardDist > 0 && forwardDist < safeStopDist + 3 && lateralDist < 2.5) return true;
+        }
+      }
+
+      return false;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      pulseTime += 0.05;
+
+      updateFamilyRoutines();
+
+      let anyVehicleStoppedForPlayer = false;
+      vehicles.forEach(v => {
+        const stopNow = shouldVehicleStop(v);
+        v.stopped = stopNow;
+
+        if (stopNow) {
+          v.brakeMat.color.setHex(0xff1e1e);
+          if (v.mesh.position.distanceTo(player.position) < 16) anyVehicleStoppedForPlayer = true;
+        } else {
+          v.brakeMat.color.setHex(0x450a0a);
+          if (v.axis === 'z') {
+            v.mesh.position.z += v.dir * v.baseSpeed;
+            if (v.mesh.position.z > 230) v.mesh.position.z = -230;
+            if (v.mesh.position.z < -230) v.mesh.position.z = 230;
+          } else {
+            v.mesh.position.x += v.dir * v.baseSpeed;
+            if (v.mesh.position.x > 240) v.mesh.position.x = -240;
+            if (v.mesh.position.x < -240) v.mesh.position.x = 240;
+          }
+        }
+      });
+
+      document.getElementById('traffic-alert').style.display = anyVehicleStoppedForPlayer ? 'block' : 'none';
+
+      if (keys['q']) cameraYaw += 0.035;
+      if (keys['e']) cameraYaw -= 0.035;
+
+      let rawX = joyX;
+      let rawZ = joyY;
+      if (keys['w'] || keys['arrowup']) rawZ -= 1;
+      if (keys['s'] || keys['arrowdown']) rawZ += 1;
+      if (keys['a'] || keys['arrowleft']) rawX -= 1;
+      if (keys['d'] || keys['arrowright']) rawX += 1;
+
+      const speed = onRapido ? 1.05 : 0.36;
+      if (rawX !== 0 || rawZ !== 0) {
+        const len = Math.hypot(rawX, rawZ);
+        rawX /= len; rawZ /= len;
+
+        const sinY = Math.sin(cameraYaw);
+        const cosY = Math.cos(cameraYaw);
+        const moveX = rawX * cosY + rawZ * sinY;
+        const moveZ = rawZ * cosY - rawX * sinY;
+
+        const nextX = player.position.x + moveX * speed;
+        const nextZ = player.position.z + moveZ * speed;
+
+        if (!isPositionBlocked(nextX, player.position.z)) {
+          player.position.x = nextX;
+        }
+        if (!isPositionBlocked(player.position.x, nextZ)) {
+          player.position.z = nextZ;
+        }
+
+        player.rotation.y = Math.atan2(moveX, moveZ);
+      }
+
+      const wp = missionWaypoints[missionStep] || missionWaypoints[3];
+      waypointGroup.position.copy(wp.pos);
+      wpRing.scale.setScalar(1 + Math.sin(pulseTime) * 0.15);
+
+      navArrowGroup.position.set(player.position.x, player.position.y + 4.3, player.position.z);
+      navArrowGroup.lookAt(wp.pos.x, player.position.y + 4.3, wp.pos.z);
+
+      const distMeters = Math.round(player.position.distanceTo(wp.pos));
+      document.getElementById('mission-target-bar').innerText =
+        `🎯 ${wp.label} (${distMeters}m)`;
+
+      const px = player.position.x;
+      const pz = player.position.z;
+      const locTitle = document.getElementById('location-title');
+      if (px > 152 && pz >= 18 && pz < 50) {
+        locTitle.innerText = `🏢 SGS Inspection Office`;
+      } else if (px > 105 && pz < -15) {
+        locTitle.innerText = `🏫 ${worldConfig.school} • Vastral`;
+      } else if (px > 95 && pz >= -15 && pz < 45) {
+        locTitle.innerText = `🏠 ${worldConfig.home} • East`;
+      } else if (px > 105 && pz >= 45 && pz < 75) {
+        locTitle.innerText = `👕 ${worldConfig.clothShop}`;
+      } else if (px > 15 && px < 100 && pz >= 55 && pz < 115) {
+        locTitle.innerText = `📚 ${worldConfig.tuition} • Maninagar`;
+      } else if (pz >= 115 && px > 45) {
+        locTitle.innerText = `🛣️ Vatva & Hathijan`;
+      } else if (pz >= 200) {
+        locTitle.innerText = `🛣️ Aslali • SP Ring Rd`;
+      } else if (px > -30 && px < 45 && pz < -95 && pz > -170) {
+        locTitle.innerText = `🏛️ Sabarmati Ashram`;
+      } else if (pz <= -170) {
+        locTitle.innerText = `🏙️ Chandkheda & Gota`;
+      } else if (px <= -100 && pz >= 70) {
+        locTitle.innerText = `🎓 LJ College Campus`;
+      } else if (px <= -100 && pz < 10) {
+        locTitle.innerText = `🏙️ Thaltej & Bopal`;
+      } else if (px <= -100 && pz >= 10) {
+        locTitle.innerText = `🏙️ Makarba & Sarkhej`;
+      } else {
+        locTitle.innerText = `🌉 Sabarmati Riverfront`;
+      }
+
+      activeTarget = null;
+      for (const item of interactables) {
+        if (player.position.distanceTo(item.pos) < 4.8) {
+          activeTarget = item;
+          break;
+        }
+      }
+
+      const prompt = document.getElementById('action-prompt');
+      if (activeTarget) {
+        prompt.style.display = 'block';
+        prompt.innerText = activeTarget.type === 'desk'
+          ? `Study: ${activeTarget.name} [F]`
+          : activeTarget.type === 'shop'
+          ? `Shop: ${worldConfig.clothShop} [F]`
+          : activeTarget.type === 'chai'
+          ? `Chai & Maskabun (₹30) [F]`
+          : `Talk: ${activeTarget.name} [F]`;
+      } else {
+        prompt.style.display = 'none';
+      }
+
+      drawAhmedabadMinimap();
+
+      const camRadius = onRapido ? 19 : 14;
+      const horizontalDist = camRadius * Math.cos(cameraPitch);
+      const verticalOffset = camRadius * Math.sin(cameraPitch) + 1.5;
+
+      const targetCamPos = new THREE.Vector3(
+        player.position.x + Math.sin(cameraYaw) * horizontalDist,
+        player.position.y + verticalOffset,
+        player.position.z + Math.cos(cameraYaw) * horizontalDist
+      );
+      camera.position.lerp(targetCamPos, 0.18);
+      camera.lookAt(player.position.x, player.position.y + 2.0, player.position.z);
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    renderWalletUI();
+    renderOutfitLists();
+    animate();
+  </script>
+</body>
+</html>
