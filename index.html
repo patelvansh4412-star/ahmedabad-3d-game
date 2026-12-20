@@ -2467,12 +2467,9 @@
         `🎯 ${wp.label} (${distMeters}m)`;
 
       // Live Room & Ahmedabad Area Detection HUD
-     const px = player.position.x;
+    const px = player.position.x;
       const pz = player.position.z;
       const isInsideHome = (px >= 100 && px <= 132 && pz >= -19 && pz <= 15);
-      if (homeBuilding.userData.roofGroup) {
-        homeBuilding.userData.roofGroup.visible = !isInsideHome;
-      }
 
       const locTitle = document.getElementById('location-title');
       if (isInsideHome) {
@@ -2532,9 +2529,16 @@
 
       drawAhmedabadMinimap();
 
-      const camRadius = onRapido ? 19 : 14;
-      const horizontalDist = camRadius * Math.cos(cameraPitch);
-      const verticalOffset = camRadius * Math.sin(cameraPitch) + 1.5;
+// Auto-adjust camera when entering or leaving the house
+      const camRadius = isInsideHome ? 6.5 : (onRapido ? 19 : 14);
+      const activePitch = isInsideHome ? Math.min(cameraPitch, 0.25) : cameraPitch;
+      const horizontalDist = camRadius * Math.cos(activePitch);
+      let verticalOffset = camRadius * Math.sin(activePitch) + (isInsideHome ? 0.9 : 1.5);
+
+      // Keep camera safely below the ceiling (wallH = 5.2) when inside
+      if (isInsideHome) {
+        verticalOffset = Math.min(verticalOffset, 3.6);
+      }
 
       const targetCamPos = new THREE.Vector3(
         player.position.x + Math.sin(cameraYaw) * horizontalDist,
