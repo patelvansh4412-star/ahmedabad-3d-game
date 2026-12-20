@@ -1033,15 +1033,51 @@
       addFurniture(9.5, 0.7, -13.5, 3.4, 1.2, 1.6, 0x92400e, true);  // 10th Std Study Desk
       addFurniture(9.5, 1.65, -13.8, 1.2, 0.8, 0.15, 0x0f172a, false); // Study Monitor
 
+     // 8. FULL CEILING / ROOF + PENDANT LIGHTS (Auto-hides when player walks inside!)
+      const roofGroup = new THREE.Group();
+
+      // Main Flat Ceiling Slab + Dark Roof Trim
+      const roofSlab = new THREE.Mesh(
+        new THREE.BoxGeometry(33.2, 0.55, 35.2),
+        new THREE.MeshLambertMaterial({ color: 0x1e293b })
+      );
+      roofSlab.position.set(0, wallH + 0.28, 0);
+      roofSlab.castShadow = true;
+      roofSlab.receiveShadow = true;
+      roofGroup.add(roofSlab);
+
+      // Warm Ceiling Pendant Lights (Kitchen Island, Dining Table, Living Room)
+      const lightSpots = [
+        [-9.5, -1.2], [-8.5, -1.2], [-7.5, -1.2], // 3 Kitchen Island Pendants
+        [8.8, 5.2], [8.8, 7.8],                    // 2 Dining Table Pendants
+        [-9.5, 9.8], [0, -11.5]                    // Living Room & Hall Lights
+      ];
+      lightSpots.forEach(([lx, lz]) => {
+        const cord = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.03, 0.03, 1.3, 6),
+          new THREE.MeshBasicMaterial({ color: 0x0f172a })
+        );
+        cord.position.set(lx, wallH - 0.65, lz);
+
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.22, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        bulb.position.set(lx, wallH - 1.3, lz);
+        roofGroup.add(cord, bulb);
+      });
+
+      home.add(roofGroup);
+      home.userData.roofGroup = roofGroup;
+
       // Signboard above Front Entrance
       const sign = createSignboard(worldConfig.home, 18, "EAST AHMEDABAD • VASTRAL");
-      sign.position.set(0, wallH + 1.1, 17.2);
+      sign.position.set(0, wallH + 1.4, 17.6);
       home.add(sign);
       home.userData.sign = sign;
 
       return home;
     }
-
     // Build Your New Multi-Room Home at (116, 0, -2)
     const homeBuilding = createPlanner5DHome(116, -2);
 
@@ -2431,10 +2467,15 @@
         `🎯 ${wp.label} (${distMeters}m)`;
 
       // Live Room & Ahmedabad Area Detection HUD
-      const px = player.position.x;
+     const px = player.position.x;
       const pz = player.position.z;
+      const isInsideHome = (px >= 100 && px <= 132 && pz >= -19 && pz <= 15);
+      if (homeBuilding.userData.roofGroup) {
+        homeBuilding.userData.roofGroup.visible = !isInsideHome;
+      }
+
       const locTitle = document.getElementById('location-title');
-      if (px >= 100 && px <= 132 && pz >= -19 && pz <= 15) {
+      if (isInsideHome) {
         if (px < 117 && pz >= 2) locTitle.innerText = `🛋️ ${worldConfig.home} • Living Room`;
         else if (px < 117 && pz >= -8 && pz < 2) locTitle.innerText = `🍳 ${worldConfig.home} • Modern Kitchen`;
         else if (px >= 117 && pz >= -4) locTitle.innerText = `🍽️ ${worldConfig.home} • Dining Room`;
