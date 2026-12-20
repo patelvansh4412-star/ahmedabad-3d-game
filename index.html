@@ -151,7 +151,6 @@
       #mission-text, .controls-hint, #cam-status, #outfit-status { display: none; }
     }
 
-    /* Collapse HUD cleanly on ALL devices when Hide HUD is tapped */
     #hud.hud-collapsed .left-panel,
     #hud.hud-collapsed .right-panel p,
     #hud.hud-collapsed .right-panel h2,
@@ -227,7 +226,6 @@
     }
     .phone-header button { background: none; border: none; color: #f87171; font-weight: bold; cursor: pointer; font-size: 14px; }
 
-    /* Quick Controls Bar inside Phone */
     .phone-quick-bar {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
       margin: 7px 0; padding-bottom: 7px; border-bottom: 1px solid #1e293b;
@@ -327,7 +325,7 @@
   <div id="start-modal">
     <div class="start-card">
       <h1>🗺️ Ahmedabad (અમદાવાદ) 3D • Full City Map</h1>
-      <p class="sub">Upload your own photo (any image format: JPG, PNG, WEBP, GIF, SVG, BMP) and customize your names below!</p>
+      <p class="sub">Explore your 5-room modern home (Living Room, Kitchen with Island & Bar Stools, Dining Room & 2 Bedrooms) + full Ahmedabad city!</p>
       <div class="mobile-tip-box">
         📱 <strong>Playing on Mobile?</strong> Tap <strong>"👁️ Hide HUD"</strong> at the top-right corner for a clean full-screen view. Use <strong>📱 PHONE</strong> for Photo, Ride, Wallet, Skins, Camera & Names!
       </div>
@@ -340,7 +338,7 @@
           <input id="inp-custom-photo" type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
           <div class="photo-options-row">
             <label><input type="checkbox" id="chk-photo-face" checked onchange="refreshCustomPhotoUsage()" /> Put on 3D Player Face</label>
-            <label><input type="checkbox" id="chk-photo-frame" checked onchange="refreshCustomPhotoUsage()" /> Put in Home Wall Frame</label>
+            <label><input type="checkbox" id="chk-photo-frame" checked onchange="refreshCustomPhotoUsage()" /> Put in Dining Wall Frame</label>
           </div>
           <div id="photo-status-text" style="font-size:10.5px; color:#94a3b8; margin-top:3px;">No custom photo selected yet.</div>
         </div>
@@ -359,7 +357,7 @@
       <div class="section-title">Family Characters</div>
       <div class="form-grid">
         <div class="field"><label>Father Name (SGS Inspection)</label><input id="inp-father" type="text" placeholder="Father" /></div>
-        <div class="field"><label>Mother Name (Home Cleaning)</label><input id="inp-mother" type="text" placeholder="Mother" /></div>
+        <div class="field"><label>Mother Name (Kitchen Cleaning)</label><input id="inp-mother" type="text" placeholder="Mother" /></div>
         <div class="field"><label>Grandmother Name (Praying)</label><input id="inp-grandmother" type="text" placeholder="Grandmother" /></div>
         <div class="field"><label>Elder Brother Name</label><input id="inp-brother" type="text" placeholder="Elder Brother" /></div>
         <div class="field"><label>Cousin Name (LJ College)</label><input id="inp-cousin" type="text" placeholder="Cousin" /></div>
@@ -388,7 +386,7 @@
     <div class="panel left-panel">
       <div class="badge" id="clock">07:00 AM • AHMEDABAD</div>
       <h2 id="location-title">🏠 East Ahmedabad • Vastral</h2>
-      <p id="mission-text">Mission 1: Talk to your Family at home (Grandmother is praying, Mother is cleaning, Father is heading to SGS Inspection).</p>
+      <p id="mission-text">Mission 1: Walk inside your home — Grandmother is praying in Living Room, Mother is cleaning the Kitchen, and Father is heading to SGS Inspection.</p>
       <div id="mission-target-bar">🎯 Target: My Home (12m)</div>
       <div id="traffic-alert">🛑 Traffic Stopped — Safe Crossing</div>
       <div id="minimap-wrap">
@@ -513,7 +511,7 @@
       <!-- Custom Photo App inside Phone -->
       <div id="tab-photo" class="phone-tab-content">
         <h4>My Custom Photo (Any Format)</h4>
-        <p class="small-text">Upload JPG, PNG, WEBP, GIF, BMP, or SVG to apply on your 3D face & Home Wall Frame!</p>
+        <p class="small-text">Upload JPG, PNG, WEBP, GIF, BMP, or SVG to apply on your 3D face & Dining Room Wall Frame!</p>
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
           <img id="phone-photo-preview" class="photo-preview-thumb" alt="Profile" />
           <div style="flex:1;">
@@ -526,7 +524,7 @@
           <span id="face-photo-badge" style="font-size:11px; color:#6ee7b7;">ON</span>
         </button>
         <button class="outfit-btn" onclick="togglePhotoOnFrame()">
-          <span>🖼️ Show Photo in Home Frame</span>
+          <span>🖼️ Show Photo in Dining Frame</span>
           <span id="frame-photo-badge" style="font-size:11px; color:#6ee7b7;">ON</span>
         </button>
         <button class="pay-bill-btn" style="border-color:#ef4444;" onclick="resetCustomPhoto()">🔄 Reset to Default 3D Face</button>
@@ -838,7 +836,7 @@
       return mesh;
     }
 
-    // Open-Front Walk-In Building
+    // Standard Open-Front Walk-In Building (for School, Tuition, Shop, Offices)
     function createWalkInBuilding(x, z, w, h, d, wallColor, labelText, hasDesks = false, hasWhiteboard = false, subText = "") {
       const group = new THREE.Group();
       const wallMat = new THREE.MeshLambertMaterial({ color: wallColor });
@@ -899,24 +897,155 @@
       return group;
     }
 
-    // 1. East Ahmedabad Zone
-    const homeBuilding = createWalkInBuilding(126, 12, 18, 8, 16, 0xf5deb3, worldConfig.home, true, false, "EAST AHMEDABAD • VASTRAL");
+    // =========================================================
+    // 1B. PLANNER 5D MULTI-ROOM MODERN HOME (FROM YOUR IMAGE)
+    // =========================================================
+    // Center: (116, 0, -2) | Width: 32 (X: 100..132) | Depth: 34 (Z: -19..15)
+    // Open-top cutaway walls (height 5.2) so you can see and walk inside every room:
+    // - Front-Left (X: 100..115, Z: 3..15): Living Room (L-shaped white sofa, rug, lamp, Mandir)
+    // - Center-Left (X: 100..115, Z: -9..3): Kitchen (Dark tile floor, white cabinets, kitchen island + 4 bar stools)
+    // - Front-Right (X: 117..132, Z: 0..15): Dining Room (White dining table + 6 colorful chairs, bookshelf, window, photo frame)
+    // - Rear-Left (X: 100..115, Z: -19..-9): Bedroom 1 (Bed + curtains)
+    // - Rear-Right (X: 117..132, Z: -19..-6): Bedroom 2 / Study Room (10th Std Study Desk + PC + yellow curtains)
+    function createPlanner5DHome(cx, cz) {
+      const home = new THREE.Group();
+      home.position.set(cx, 0, cz);
+      scene.add(home);
 
-    // 3D Home Mandir / Pooja Shrine inside Home
-    const mandirGroup = new THREE.Group();
-    const mandirBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.8, 1.4), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
-    mandirBase.position.y = 0.9;
-    const mandirRoof = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.2, 4), new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
-    mandirRoof.position.y = 2.4;
-    mandirRoof.rotation.y = Math.PI / 4;
-    const diyaGlow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-    diyaGlow.position.set(0, 1.9, 0.45);
-    mandirGroup.add(mandirBase, mandirRoof, diyaGlow);
-    mandirGroup.position.set(-5.5, 0.25, -5.2);
-    homeBuilding.add(mandirGroup);
-    addSolidBox(126 - 5.5, 12 - 5.2, 2.2, 1.4);
+      const wallH = 5.2;
+      const whiteWall = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+      const darkExtWall = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      const woodFloorMat = new THREE.MeshLambertMaterial({ color: 0x6b4c35 });
+      const darkTileMat = new THREE.MeshLambertMaterial({ color: 0x18181b });
 
-    // 3D Wall Photo Frame inside Home Living Room (Displays User's Uploaded Photo!)
+      function addWall(lx, lz, w, d, mat = whiteWall, solid = true) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, d), mat);
+        m.position.set(lx, wallH / 2, lz);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        home.add(m);
+        if (solid) addSolidBox(cx + lx, cz + lz, w, d);
+      }
+
+      function addFurniture(lx, ly, lz, w, h, d, color, solid = true) {
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshLambertMaterial({ color })
+        );
+        m.position.set(lx, ly, lz);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        home.add(m);
+        if (solid) addSolidBox(cx + lx, cz + lz, w, d);
+        return m;
+      }
+
+      // 1. Flooring Zones (Wood in Living/Dining/Bedrooms, Dark Glossy Tiles in Kitchen & Hallway)
+      const woodFloor = new THREE.Mesh(new THREE.BoxGeometry(32, 0.24, 34), woodFloorMat);
+      woodFloor.position.set(0, 0.12, 0);
+      woodFloor.receiveShadow = true;
+      home.add(woodFloor);
+
+      const kitchenTile = new THREE.Mesh(new THREE.BoxGeometry(15.5, 0.26, 13.5), darkTileMat);
+      kitchenTile.position.set(-8.0, 0.13, -1.0);
+      kitchenTile.receiveShadow = true;
+      home.add(kitchenTile);
+
+      // 2. Outer Perimeter Walls (With wide Front Entrance on +Z facing road)
+      addWall(0, -17, 32, 0.5, darkExtWall);          // Back North Wall
+      addWall(-16, 0, 0.5, 34, darkExtWall);          // Left West Wall
+      addWall(16, 0, 0.5, 34, darkExtWall);           // Right East Wall (Near Road)
+      addWall(-11.5, 17, 9, 0.5, darkExtWall);        // Front Left Wall
+      addWall(10.5, 17, 11, 0.5, darkExtWall);        // Front Right Wall
+      // Front Entrance Gap is at lx: -7 to +5 (12m wide walk-in entrance!)
+
+      // 3. Interior Room Divider Walls (With Open Doorways)
+      addWall(-8.5, -7.5, 15, 0.4, whiteWall);       // Kitchen <-> Back Bedroom 1
+      addWall(-1, -13, 0.4, 8, whiteWall);            // Back Bedroom 1 <-> Back Bedroom 2
+      addWall(1.2, -3.5, 4.5, 0.4, whiteWall);        // Central Hallway Partition
+      addWall(8.5, -4.5, 14.5, 0.4, whiteWall);       // Dining Room <-> Back Study Bedroom 2
+      addWall(1.2, 4.5, 0.4, 11, whiteWall);          // Living Room <-> Dining Room Divider (Doorway at Z: -1..2)
+
+      // 4. LIVING ROOM (Front-Left: lx -15..-1, lz 4..15)
+      addFurniture(-8.5, 0.26, 10.5, 9.5, 0.06, 7.5, 0x1e293b, false); // Dark Rug
+      // White L-Shaped Sectional Sofa
+      addFurniture(-10.5, 0.65, 8.2, 6.2, 0.8, 2.2, 0xf8fafc, true);
+      addFurniture(-12.5, 0.65, 11.2, 2.2, 0.8, 4.2, 0xf8fafc, true);
+      addFurniture(-10.5, 1.25, 7.3, 6.2, 0.7, 0.45, 0xe2e8f0, false); // Backrest
+      // Coffee Table & Yellow Accent Chair
+      addFurniture(-8.2, 0.5, 11.2, 2.6, 0.45, 1.6, 0x0f172a, true);
+      addFurniture(-4.8, 0.65, 12.2, 1.8, 0.8, 1.8, 0xeab308, true);
+      // Floor Lamp
+      addFurniture(-14.2, 1.8, 7.5, 0.25, 3.4, 0.25, 0x111827, false);
+
+      // Home Mandir / Pooja Shrine (Living Room Corner where Grandmother prays)
+      const mandirGroup = new THREE.Group();
+      const mandirBase = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.7, 1.3), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
+      mandirBase.position.y = 0.85;
+      const mandirRoof = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.1, 4), new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+      mandirRoof.position.y = 2.2;
+      mandirRoof.rotation.y = Math.PI / 4;
+      const diyaGlow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      diyaGlow.position.set(0, 1.8, 0.4);
+      mandirGroup.add(mandirBase, mandirRoof, diyaGlow);
+      mandirGroup.position.set(-14.2, 0.25, 14.5);
+      home.add(mandirGroup);
+      addSolidBox(cx - 14.2, cz + 14.5, 2.0, 1.3);
+
+      // 5. MODERN KITCHEN (Center-Left: lx -15..-1, lz -7..3)
+      // L-Shaped Counter + Overhead Cabinets + Fridge
+      addFurniture(-9.0, 0.75, -6.2, 11.5, 1.3, 1.4, 0xf8fafc, true);
+      addFurniture(-14.3, 0.75, -2.5, 1.4, 1.3, 6.5, 0x1e293b, true);
+      addFurniture(-9.0, 3.4, -6.5, 9.0, 1.3, 0.8, 0x334155, false); // Upper Cabinets
+      addFurniture(-2.4, 1.8, -6.0, 1.6, 3.4, 1.5, 0x0f172a, true);   // Black Fridge
+      // Central Kitchen Island + 4 Colorful Bar Stools (Blue, Yellow, White, Blue)
+      addFurniture(-8.5, 0.75, -1.2, 4.8, 1.3, 2.2, 0x78716c, true);
+      const stoolColors = [0x38bdf8, 0xfacc15, 0xf8fafc, 0x38bdf8];
+      stoolColors.forEach((col, i) => {
+        const sx = -10.2 + i * 1.15;
+        const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.9, 14), new THREE.MeshLambertMaterial({ color: col }));
+        stool.position.set(sx, 0.55, 0.45);
+        home.add(stool);
+      });
+
+      // 6. DINING ROOM (Front-Right: lx 2..15, lz -3..15)
+      addFurniture(8.8, 0.26, 6.5, 8.5, 0.06, 9.5, 0x1e293b, false); // Dining Rug
+      // White Rectangular Dining Table
+      addFurniture(8.8, 0.75, 6.5, 3.2, 1.2, 5.6, 0xffffff, true);
+      // 6 Colorful Dining Chairs (Yellow, Blue, Cream)
+      const chairConfigs = [
+        { x: 6.7, z: 4.8, c: 0xeab308 }, { x: 6.7, z: 6.5, c: 0xf5f5f4 }, { x: 6.7, z: 8.2, c: 0x0284c7 },
+        { x: 10.9, z: 4.8, c: 0x0284c7 }, { x: 10.9, z: 6.5, c: 0xeab308 }, { x: 10.9, z: 8.2, c: 0xf5f5f4 }
+      ];
+      chairConfigs.forEach(ch => {
+        addFurniture(ch.x, 0.55, ch.z, 0.95, 0.95, 0.95, ch.c, false);
+      });
+      // Blue Bookshelf & Curtained Window in Dining Room
+      addFurniture(4.5, 1.4, -3.6, 3.2, 2.6, 0.8, 0x1d4ed8, true);
+      addFurniture(15.5, 2.7, 6.5, 0.2, 3.8, 7.5, 0xe2e8f0, false); // Sheer Curtains
+
+      // 7. BACK BEDROOMS & 10TH STD STUDY DESK (Rear: lz -16..-6)
+      // Left Bedroom Bed + Curtains
+      addFurniture(-9.5, 0.65, -12.5, 4.4, 0.9, 5.2, 0xe2e8f0, true);
+      addFurniture(-9.5, 2.7, -16.5, 6.5, 3.8, 0.2, 0xf8fafc, false);
+      // Right Bedroom / Study Room with Yellow Curtain + 10th Std Board Study Desk
+      addFurniture(7.5, 2.7, -16.5, 5.5, 3.8, 0.2, 0xfacc15, false); // Yellow Drape
+      addFurniture(9.5, 0.7, -13.5, 3.4, 1.2, 1.6, 0x92400e, true);  // 10th Std Study Desk
+      addFurniture(9.5, 1.65, -13.8, 1.2, 0.8, 0.15, 0x0f172a, false); // Study Monitor
+
+      // Signboard above Front Entrance
+      const sign = createSignboard(worldConfig.home, 18, "EAST AHMEDABAD • VASTRAL");
+      sign.position.set(0, wallH + 1.1, 17.2);
+      home.add(sign);
+      home.userData.sign = sign;
+
+      return home;
+    }
+
+    // Build Your New Multi-Room Home at (116, 0, -2)
+    const homeBuilding = createPlanner5DHome(116, -2);
+
+    // 3D Wall Photo Frame inside Dining Room (Displays User's Uploaded Photo!)
     const homeFrameGroup = new THREE.Group();
     const frameBorder = new THREE.Mesh(
       new THREE.BoxGeometry(3.4, 2.8, 0.16),
@@ -926,14 +1055,14 @@
     const framePhotoMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.4), framePhotoMat);
     framePhotoMesh.position.z = 0.09;
     homeFrameGroup.add(frameBorder, framePhotoMesh);
-    homeFrameGroup.position.set(2.5, 4.2, -7.55);
+    homeFrameGroup.position.set(10.5, 3.3, -4.1);
     homeBuilding.add(homeFrameGroup);
 
-    // SGS Inspection Office
+    // SGS Inspection Office (Across East Road)
     createWalkInBuilding(172, 34, 24, 9.5, 18, 0xf97316, "SGS INSPECTION OFFICE", false, false, "QUALITY & INSPECTION");
 
-    const schoolBuilding = createWalkInBuilding(168, -42, 32, 11, 22, 0xfbbf24, worldConfig.school, true, true, "VASTRAL • વસ્ત્રાલ");
-    const clothShopBuilding = createWalkInBuilding(125, 58, 20, 8.5, 16, 0xf472b6, worldConfig.clothShop, false, false, "ONE-TIME OUTFITS");
+    const schoolBuilding = createWalkInBuilding(168, -46, 32, 11, 22, 0xfbbf24, worldConfig.school, true, true, "VASTRAL • વસ્ત્રાલ");
+    const clothShopBuilding = createWalkInBuilding(122, 58, 20, 8.5, 16, 0xf472b6, worldConfig.clothShop, false, false, "ONE-TIME OUTFITS");
 
     const rackColors = [0x2563eb, 0xfacc15, 0x10b981];
     rackColors.forEach((col, i) => {
@@ -945,7 +1074,7 @@
       rack.position.set(rx, 1.1, -3.5);
       rack.castShadow = true;
       clothShopBuilding.add(rack);
-      addSolidBox(125 + rx, 58 - 3.5, 3.2, 0.9);
+      addSolidBox(122 + rx, 58 - 3.5, 3.2, 0.9);
     });
 
     // 2. Maninagar — Coaching Academy & Kankaria Lake
@@ -1005,7 +1134,7 @@
     scene.add(stallGroup);
     addSolidBox(156, 12, 4.4, 2.0);
 
-    // Parked Family White Car outside Home
+    // Parked Family White Car outside Home Entrance
     function createCar(x, z, color) {
       const car = new THREE.Group();
       const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.3, 4.4), new THREE.MeshLambertMaterial({ color }));
@@ -1018,7 +1147,7 @@
       addSolidBox(x, z, 2.5, 4.5);
       return car;
     }
-    createCar(135, 2, 0xffffff);
+    createCar(136, -6, 0xffffff);
 
     // Moving Ahmedabad Traffic
     const vehicles = [];
@@ -1060,10 +1189,10 @@
     // 2. MISSION WAYPOINT BEACON & DIRECTIONAL COMPASS ARROW
     // =========================================================
     const missionWaypoints = [
-      { label: "Home Living Area (East • Vastral)", pos: new THREE.Vector3(124, 0, 11) },
-      { label: "High School (Vastral Road)", pos: new THREE.Vector3(164, 0, -38) },
+      { label: "Home Living & Kitchen (East)", pos: new THREE.Vector3(114, 0, 5) },
+      { label: "High School (Vastral Road)", pos: new THREE.Vector3(164, 0, -42) },
       { label: "Coaching Academy (Maninagar)", pos: new THREE.Vector3(38, 0, 82) },
-      { label: "Home Study Desk (Board Revision)", pos: new THREE.Vector3(126, 0, 12.2) }
+      { label: "Home Study Bedroom (Revision)", pos: new THREE.Vector3(125.5, 0, -13.5) }
     ];
 
     const waypointGroup = new THREE.Group();
@@ -1316,12 +1445,12 @@
       return person;
     }
 
-    // Playable Student Character
+    // Playable Student Character (Starts right in front of the new Home entrance!)
     const player = createPerson(0xf8fafc, 0x1e293b, 1.0, { isPlayer: true });
-    player.position.set(136, 0, 22);
+    player.position.set(115, 0, 18);
     scene.add(player);
 
-    // Custom Image Handler (Supports ANY image format: JPG, PNG, WEBP, GIF, SVG, BMP, AVIF)
+    // Custom Image Handler
     let customPhotoTexture = null;
     let usePhotoOnFace = true;
     let usePhotoOnFrame = true;
@@ -1345,7 +1474,6 @@
     framePhotoMat.map = defaultFrameTex;
 
     function applyCustomPhotoTextures() {
-      // 1. Update 3D Player Face
       if (customPhotoTexture && usePhotoOnFace) {
         player.userData.faceMat.map = customPhotoTexture;
       } else {
@@ -1353,7 +1481,6 @@
       }
       player.userData.faceMat.needsUpdate = true;
 
-      // 2. Update Home Wall Frame
       if (customPhotoTexture && usePhotoOnFrame) {
         framePhotoMat.map = customPhotoTexture;
         framePhotoMat.color.setHex(0xffffff);
@@ -1382,7 +1509,6 @@
 
         const img = new Image();
         img.onload = function() {
-          // Draw onto a 256x256 canvas so ANY format (including SVG/GIF/WEBP) converts cleanly to a Three.js texture
           const texCanvas = document.createElement('canvas');
           texCanvas.width = 256;
           texCanvas.height = 256;
@@ -1451,14 +1577,14 @@
     player.add(rapidoRig);
 
     // =========================================================
-    // 4. ALL FAMILY, CLOTH SHOP, DAILY ROUTINE NPCs + DESKS
+    // 4. ALL FAMILY (POSITIONED INSIDE NEW ROOMS), SHOP & NPCs
     // =========================================================
     const interactables = [
       {
         id: "father", type: "npc", role: "family", giftAmount: 200,
         name: worldConfig.father,
-        pos: new THREE.Vector3(142, 0, 16),
-        startPos: new THREE.Vector3(142, 0, 16),
+        pos: new THREE.Vector3(134, 0, 12),
+        startPos: new THREE.Vector3(134, 0, 12),
         endPos: new THREE.Vector3(168, 0, 38),
         patrolSpeed: 0.045,
         color: 0xf97316, scale: 1.02,
@@ -1470,42 +1596,42 @@
       {
         id: "mother", type: "npc", role: "family", giftAmount: 150,
         name: worldConfig.mother,
-        pos: new THREE.Vector3(128, 0, 14),
-        startPos: new THREE.Vector3(123, 0, 14),
-        endPos: new THREE.Vector3(132, 0, 14),
+        pos: new THREE.Vector3(106, 0, -5), // Cleaning in the Kitchen near Island!
+        startPos: new THREE.Vector3(104.5, 0, -5),
+        endPos: new THREE.Vector3(111.5, 0, -5),
         patrolSpeed: 0.025,
         color: 0xdb2777, scale: 0.96,
         faceOpts: { female: true, bindi: true, cleaning: true },
         getDialog: (gotGift) => gotGift
-          ? `I am finishing the home cleaning right now, ${worldConfig.player}. Take ₹150 and your packed lunch box!`
-          : `Home cleaning is almost done, ${worldConfig.player}! Message me when you reach ${worldConfig.tuition}.`
+          ? `I am cleaning the kitchen and island right now, ${worldConfig.player}. Take ₹150 and your packed lunch box!`
+          : `Kitchen cleaning is almost done, ${worldConfig.player}! Message me when you reach ${worldConfig.tuition}.`
       },
       {
         id: "grandmother", type: "npc", role: "family", giftAmount: 100,
         name: worldConfig.grandmother,
-        pos: new THREE.Vector3(120.5, 0, 8.8),
-        rotY: Math.PI,
+        pos: new THREE.Vector3(103.5, 0, 12.2), // Praying in Living Room facing Mandir!
+        rotY: 0,
         color: 0xd97706, scale: 0.94,
         faceOpts: { female: true, bindi: true, glasses: true, hair: '#cbd5e1', bun: true, praying: true },
         getDialog: (gotGift) => gotGift
-          ? `Jai Shri Krishna, ${worldConfig.player}! I was just praying for your 10th board success. Keep this ₹100 blessing.`
+          ? `Jai Shri Krishna, ${worldConfig.player}! I was just praying in the living room for your 10th board success. Keep this ₹100 blessing.`
           : `My prayers and blessings are always with you, ${worldConfig.player}!`
       },
       {
         id: "brother", type: "npc", role: "family", giftAmount: 100,
         name: worldConfig.brother,
-        pos: new THREE.Vector3(132, 0, 3),
+        pos: new THREE.Vector3(122, 0, 5), // In the Dining Room near table
         color: 0x0ea5e9, scale: 1.03,
         faceOpts: {},
         getDialog: (gotGift) => gotGift
-          ? `Here is ₹100 extra for Rapido fare, ${worldConfig.player}. Revise your 10th Std Maths formulas!`
+          ? `Here is ₹100 extra for Rapido fare, ${worldConfig.player}. Your 10th Std revision desk is in the back study bedroom!`
           : `Make sure you revise your 10th Std Maths formulas and ride safely across Ahmedabad!`
       },
       {
         id: "cousin", type: "npc", role: "family",
         name: worldConfig.cousin,
-        pos: new THREE.Vector3(110, 0, 26),
-        startPos: new THREE.Vector3(110, 0, 26),
+        pos: new THREE.Vector3(100, 0, 26),
+        startPos: new THREE.Vector3(100, 0, 26),
         endPos: new THREE.Vector3(-156, 0, 99),
         patrolSpeed: 0.14,
         color: 0x8b5cf6, scale: 0.98,
@@ -1515,7 +1641,7 @@
       {
         id: "niece", type: "npc", role: "family",
         name: worldConfig.niece,
-        pos: new THREE.Vector3(122, 0, 15),
+        pos: new THREE.Vector3(112, 0, 10), // Playing in Living Room near Sofa
         color: 0xf472b6, scale: 0.62,
         faceOpts: { female: true },
         getDialog: () => `Bye-bye ${worldConfig.player}! Come back soon after school and tuition!`
@@ -1523,7 +1649,7 @@
       {
         id: "clothShopKeeper", type: "shop", role: "street",
         name: `${worldConfig.clothShop} Counter`,
-        pos: new THREE.Vector3(127, 0, 61),
+        pos: new THREE.Vector3(124, 0, 61),
         color: 0xec4899, scale: 1.0,
         faceOpts: { female: true, bindi: true }
       },
@@ -1556,7 +1682,7 @@
       {
         id: "principal", type: "npc", role: "school",
         name: worldConfig.principal,
-        pos: new THREE.Vector3(163, 0, -37),
+        pos: new THREE.Vector3(163, 0, -41),
         color: 0x059669, scale: 1.02,
         faceOpts: { glasses: true, mustache: true, hair: '#475569' },
         getDialog: () => `Welcome to ${worldConfig.school}, ${worldConfig.player}! Solve the study desk quiz inside to earn +35 XP and ₹150 reward.`
@@ -1588,7 +1714,7 @@
       {
         id: "deskSchool", type: "desk",
         name: `${worldConfig.school} Desk (Std 10 Maths)`,
-        pos: new THREE.Vector3(168, 0, -42.5),
+        pos: new THREE.Vector3(168, 0, -46.5),
         quizIndex: 0
       },
       {
@@ -1599,8 +1725,8 @@
       },
       {
         id: "deskHome", type: "desk",
-        name: `${worldConfig.home} Study Desk (Board Revision)`,
-        pos: new THREE.Vector3(126, 0, 11.5),
+        name: `${worldConfig.home} Study Desk (Back Bedroom)`,
+        pos: new THREE.Vector3(125.5, 0, -14.2),
         quizIndex: 2
       }
     ];
@@ -1661,7 +1787,7 @@
 
       const mapById = {
         father: `${worldConfig.father} (SGS Inspection)`,
-        mother: `${worldConfig.mother} (Cleaning Home)`,
+        mother: `${worldConfig.mother} (Kitchen Cleaning)`,
         grandmother: `${worldConfig.grandmother} (Praying)`,
         brother: worldConfig.brother,
         cousin: `${worldConfig.cousin} (Going to LJ College)`,
@@ -1674,16 +1800,16 @@
         friend2: `${worldConfig.friend2} (${worldConfig.tuition})`,
         deskSchool: `${worldConfig.school} Desk (Std 10 Maths)`,
         deskTuition: `${worldConfig.tuition} Desk (Std 10 Science)`,
-        deskHome: `${worldConfig.home} Desk (Board Revision)`
+        deskHome: `${worldConfig.home} Study Bedroom Desk`
       };
       interactables.forEach(item => {
         if (mapById[item.id]) item.name = mapById[item.id];
       });
 
-      missionWaypoints[0].label = `${worldConfig.home} (Family)`;
+      missionWaypoints[0].label = `${worldConfig.home} (Living/Kitchen)`;
       missionWaypoints[1].label = `${worldConfig.school} (Vastral Rd)`;
       missionWaypoints[2].label = `${worldConfig.tuition} (Maninagar)`;
-      missionWaypoints[3].label = `${worldConfig.home} Study Desk`;
+      missionWaypoints[3].label = `${worldConfig.home} Study Bedroom`;
 
       document.getElementById('hud-player-name').innerText = `${worldConfig.player} • Std 10`;
       document.getElementById('phone-owner-title').innerText = `${worldConfig.player}'s Phone`;
@@ -1700,14 +1826,14 @@
 
       document.getElementById('phone-chats-container').innerHTML = `
         <div class="chat-item"><strong>${worldConfig.father}:</strong> Reached my SGS Inspection site! Study well for 10th Boards, ${worldConfig.player}.</div>
-        <div class="chat-item"><strong>${worldConfig.mother}:</strong> Finished cleaning the house. Lunch box is in your bag!</div>
+        <div class="chat-item"><strong>${worldConfig.mother}:</strong> Finished cleaning the kitchen & island. Lunch box is packed!</div>
         <div class="chat-item"><strong>${worldConfig.grandmother}:</strong> Jai Shri Krishna ${worldConfig.player}, prayed for your good results!</div>
         <div class="chat-item"><strong>${worldConfig.cousin}:</strong> Just reached LJ College (Sarkhej/Makarba) for classes!</div>
       `;
 
       if (missionStep === 0) {
         document.getElementById('mission-text').innerText =
-          `Mission 1: Talk to ${worldConfig.father} (SGS Job), ${worldConfig.mother} (Cleaning), or ${worldConfig.grandmother} (Praying).`;
+          `Mission 1: Walk inside ${worldConfig.home} — ${worldConfig.grandmother} is praying in the Living Room & ${worldConfig.mother} is cleaning the Kitchen.`;
       }
 
       document.getElementById('start-modal').style.display = 'none';
@@ -1960,7 +2086,7 @@
       rapidoRig.visible = true;
       document.getElementById('mode-status').innerText = "Rapido Ride 🏍️";
 
-      if (dest === 'home') player.position.set(136, 0, 22);
+      if (dest === 'home') player.position.set(115, 0, 18);
       else if (dest === 'school') player.position.set(158, 0, -35);
       else if (dest === 'tuition') player.position.set(42, 0, 74);
       else if (dest === 'ljcollege') player.position.set(-158, 0, 96);
@@ -2027,7 +2153,7 @@
         } else if (activeTarget.role === 'tuition' && missionStep <= 2) {
           missionStep = 3;
           document.getElementById('mission-text').innerText =
-            `Mission 4: Complete tuition test & return to ${worldConfig.home} Study Desk for revision!`;
+            `Mission 4: Complete tuition test & return to ${worldConfig.home} Back Bedroom Study Desk for revision!`;
           document.getElementById('clock').innerText = "05:30 PM • EVENING";
         }
       } else if (activeTarget.type === 'desk') {
@@ -2122,7 +2248,7 @@
       };
 
       drawDot(8, -135, '#34d399', 3.5);
-      drawDot(126, 12, '#facc15', 4.0);
+      drawDot(116, -2, '#facc15', 4.0);
       drawDot(35, 85, '#f472b6', 3.5);
       drawDot(-165, 95, '#a855f7', 3.5);
 
@@ -2135,7 +2261,7 @@
     let pulseTime = 0;
 
     function isPositionBlocked(nx, nz) {
-      const radius = onRapido ? 1.15 : 0.65;
+      const radius = onRapido ? 1.15 : 0.6;
 
       for (const box of solidColliders) {
         if (
@@ -2304,15 +2430,21 @@
       document.getElementById('mission-target-bar').innerText =
         `🎯 ${wp.label} (${distMeters}m)`;
 
+      // Live Room & Ahmedabad Area Detection HUD
       const px = player.position.x;
       const pz = player.position.z;
       const locTitle = document.getElementById('location-title');
-      if (px > 152 && pz >= 18 && pz < 50) {
+      if (px >= 100 && px <= 132 && pz >= -19 && pz <= 15) {
+        if (px < 117 && pz >= 2) locTitle.innerText = `🛋️ ${worldConfig.home} • Living Room`;
+        else if (px < 117 && pz >= -8 && pz < 2) locTitle.innerText = `🍳 ${worldConfig.home} • Modern Kitchen`;
+        else if (px >= 117 && pz >= -4) locTitle.innerText = `🍽️ ${worldConfig.home} • Dining Room`;
+        else locTitle.innerText = `🛏️ ${worldConfig.home} • Study & Bedroom`;
+      } else if (px > 152 && pz >= 18 && pz < 50) {
         locTitle.innerText = `🏢 SGS Inspection Office`;
-      } else if (px > 105 && pz < -15) {
+      } else if (px > 105 && pz < -22) {
         locTitle.innerText = `🏫 ${worldConfig.school} • Vastral`;
-      } else if (px > 95 && pz >= -15 && pz < 45) {
-        locTitle.innerText = `🏠 ${worldConfig.home} • East`;
+      } else if (px > 95 && pz > 15 && pz < 45) {
+        locTitle.innerText = `🏠 ${worldConfig.home} • East Ahmedabad`;
       } else if (px > 105 && pz >= 45 && pz < 75) {
         locTitle.innerText = `👕 ${worldConfig.clothShop}`;
       } else if (px > 15 && px < 100 && pz >= 55 && pz < 115) {
@@ -2337,7 +2469,7 @@
 
       activeTarget = null;
       for (const item of interactables) {
-        if (player.position.distanceTo(item.pos) < 4.8) {
+        if (player.position.distanceTo(item.pos) < 4.5) {
           activeTarget = item;
           break;
         }
